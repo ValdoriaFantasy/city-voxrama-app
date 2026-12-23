@@ -136,17 +136,18 @@
   background: #e8503a; color: #fff; font-size: 11px; font-style: normal; font-weight: 800; text-shadow: none; }
 
 /* 0.24.0 (etap 21): Prąd, Woda i Śmieci to zakładki na górze panelu kółka „Media” (media.ts) — ikona i podpis obok siebie */
-:is(#media-zakladki, #uslugi-zakladki) { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 6px; }
-:is(#media-zakladki, #uslugi-zakladki) .zakladka { position: relative; display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 40px;
+:is(#media-zakladki, #uslugi-zakladki, #strefy-zakladki) { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 6px; }
+#strefy-zakladki { grid-template-columns: repeat(2, 1fr); }
+:is(#media-zakladki, #uslugi-zakladki, #strefy-zakladki) .zakladka { position: relative; display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 40px;
   padding: 2px 6px; border: 1px solid rgba(242, 237, 228, 0.3); border-radius: 10px; background: rgba(242, 237, 228, 0.08);
   color: var(--tekst); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
-:is(#media-zakladki, #uslugi-zakladki) .ik { width: 20px; height: 20px; }
+:is(#media-zakladki, #uslugi-zakladki, #strefy-zakladki) .ik { width: 20px; height: 20px; }
 /* etap 24: cztery zakładki Usług w jednym rzędzie — w pionie ikona nad napisem */
 #uslugi-zakladki { grid-template-columns: repeat(5, 1fr); gap: 4px; }
 @media (orientation: portrait) { #uslugi-zakladki .zakladka { flex-direction: column; gap: 1px; padding: 3px 0; font-size: 12px; } }
-:is(#media-zakladki, #uslugi-zakladki) .zakladka[aria-expanded="true"] { border-color: var(--akcent); background: rgba(255, 210, 120, 0.22); color: var(--akcent); }
-:is(#media-zakladki, #uslugi-zakladki) .uwaga[hidden] { display: none; }
-:is(#media-zakladki, #uslugi-zakladki) .uwaga { position: absolute; top: -6px; right: -4px; display: grid; place-items: center; width: 17px; height: 17px;
+:is(#media-zakladki, #uslugi-zakladki, #strefy-zakladki) .zakladka[aria-expanded="true"] { border-color: var(--akcent); background: rgba(255, 210, 120, 0.22); color: var(--akcent); }
+:is(#media-zakladki, #uslugi-zakladki, #strefy-zakladki) .uwaga[hidden] { display: none; }
+:is(#media-zakladki, #uslugi-zakladki, #strefy-zakladki) .uwaga { position: absolute; top: -6px; right: -4px; display: grid; place-items: center; width: 17px; height: 17px;
   border-radius: 50%; background: #e8503a; color: #fff; font-size: 11px; font-style: normal; font-weight: 800; }
 
 /* 0.23.3: gdy palec rysuje przy otwartym narzędziu, belka, kółka i róg przygasają — zostaje mapa, panel i wybrane narzędzie
@@ -196,12 +197,12 @@ html[data-rysuje] #pomiar { opacity: 0.3; }
 /* 0.24.0: w poziomie zakładki Mediów stoją szyną tuż z lewej strony panelu, równo z jego górą (media.ts ustawia top i right;
    szyna leży w stronie, nie w panelu, który przewija się i uciąłby ją) — u góry panel (najwyżej 246 px na Honorze) musiałby
    się przewijać; panel zostaje szeroki jak przed etapem 21 (podpis zakładki zostaje dla czytnika ekranu) */
-:is(#media-zakladki, #uslugi-zakladki)[hidden] { display: none; }
+:is(#media-zakladki, #uslugi-zakladki, #strefy-zakladki)[hidden] { display: none; }
 @media (orientation: landscape) {
-  :is(#media-zakladki, #uslugi-zakladki) { position: fixed; z-index: 0; grid-template-columns: 40px; gap: 4px; margin: 0; padding: 4px;
+  :is(#media-zakladki, #uslugi-zakladki, #strefy-zakladki) { position: fixed; z-index: 0; grid-template-columns: 40px; gap: 4px; margin: 0; padding: 4px;
     border: 1px solid var(--kafel-brzeg); border-radius: 12px; background: var(--belka-tlo); }
-  :is(#media-zakladki, #uslugi-zakladki) .zakladka { width: 40px; padding: 0; }
-  :is(#media-zakladki, #uslugi-zakladki) .napis { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  :is(#media-zakladki, #uslugi-zakladki, #strefy-zakladki) .zakladka { width: 40px; padding: 0; }
+  :is(#media-zakladki, #uslugi-zakladki, #strefy-zakladki) .napis { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   /* etap 25: pięć zakładek Usług w dwóch kolumnach (szyna 92 × 136 px) — w jednej (224 px) nie zostałoby miejsca na oko pod nią;
      panele Usług co najmniej tak wysokie jak szyna z okiem */
   #uslugi-zakladki { grid-template-columns: 40px 40px; }
@@ -236,7 +237,7 @@ html[data-rysuje] #pomiar { opacity: 0.3; }
 
 /* okna paska i karta budynku: pod belką (w pionie pod dymkiem prędkości — --gora-okien), nad tym, co leży na dole
    (--dol-okien, okna-dol.ts) */
-#ludzie, #budzet, #karta, #kamienie { top: var(--gora-okien); border: 1px solid var(--kafel-brzeg); background: rgba(18, 22, 28, 0.94);
+#ludzie, #budzet, #karta, #kamienie, .okno-gry { top: var(--gora-okien); border: 1px solid var(--kafel-brzeg); background: rgba(18, 22, 28, 0.94);
   max-height: calc(100% - var(--gora-okien) - var(--dol-okien, 78px)); }
 #karta.u-dolu { top: auto; bottom: var(--dol-okien, 78px); max-height: calc(100% - var(--gora-okien) - 8px - var(--dol-okien, 78px)); }
 #karta.z-lewej, #karta.z-prawej { max-height: calc(100% - var(--gora-okien) - var(--dol-okien, 78px)); }
