@@ -1,0 +1,368 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<!-- ścisłe zabezpieczenie strony: tylko własne pliki gry, żadnych skryptów z zewnątrz ani wpisanych w tekst, żadnej sieci;
+     napis przypięty w testach (testy/zabezpieczenia.test.mjs) — każda zmiana świadomie, z testem -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; connect-src 'self'; font-src 'self'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>City Voxrama</title>
+<link rel="icon" href="ikona.png">
+<!-- strona na iPhone'a (narzedzia/strona.mjs) -->
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="ikona-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="City Voxrama">
+<meta name="theme-color" content="#141a20">
+<link rel="stylesheet" href="styl.css">
+<link rel="stylesheet" href="styl-menu.css">
+<link rel="stylesheet" href="styl-hud.css">
+</head>
+<body>
+<canvas id="plotno"></canvas>
+<!-- napis pomiaru (etap 3; od 0.20.4 mała pigułka w prawym dolnym rogu): klatki, a gdzie jest miejsce — trójkąty, wywołania, start -->
+<button id="pomiar" type="button" aria-expanded="false" aria-controls="panel" title="Pomiar — dotknij, żeby zobaczyć więcej"></button>
+<div id="panel" hidden>
+  <div id="panel-tekst" role="status"></div>
+  <div id="panel-przyciski">
+  <div id="mapy" role="group" aria-label="Wielkość mapy próbnej"><span class="podpis">Mapa próbna:</span>
+    <button type="button" data-kafli="1" aria-pressed="false">1 km</button>
+    <button type="button" data-kafli="2" aria-pressed="false">2 km</button>
+    <button type="button" data-kafli="3" aria-pressed="false">3 km</button>
+  </div>
+  <!-- próba obciążenia (etap 6): udawani mieszkańcy liczeni w każdym kroku miasta — pomiar, nie gra -->
+  <div id="proba" role="group" aria-label="Próba liczenia miasta"><span class="podpis">Próba liczenia:</span>
+    <button type="button" data-n="0" aria-pressed="true">bez</button>
+    <button type="button" data-n="100000" aria-pressed="false">100 tys.</button>
+    <button type="button" data-n="1000000" aria-pressed="false">1 mln</button>
+  </div>
+  <!-- próbne miasto (etap 8): 2000 budynków próbnych — pomiar rysowania „z klocków” i „z monolitów”, nie gra.
+       Pakiet pomiarowy po 0.23.1: „mieszane” — 2000 budynków z losowych wzorów biblioteki; przelot kamery 220 → 60 → 220 m -->
+  <div id="proba-miasta" role="group" aria-label="Próbne miasto"><span class="podpis">Próbne miasto:</span>
+    <button type="button" data-tryb="bez" aria-pressed="true">bez</button>
+    <button type="button" data-tryb="klocki" aria-pressed="false">z klocków</button>
+    <button type="button" data-tryb="monolity" aria-pressed="false">monolity</button>
+    <button type="button" data-tryb="biblioteka" aria-pressed="false">biblioteka</button>
+    <button type="button" data-tryb="kamienice" aria-pressed="false">kamienice</button>
+    <button type="button" data-tryb="mieszane" aria-pressed="false">mieszane</button>
+    <button id="przelot" type="button" aria-pressed="false">przelot kamery</button>
+  </div>
+  <!-- pędzel wody (etap 27a): próba modułu wody — woda z pędzla spływa i tworzy jezioro; nie narzędzie gracza -->
+  <div id="proba-wody" role="group" aria-label="Woda"><span class="podpis">Woda:</span>
+    <button id="pedzel-wody" type="button">pędzel wody</button>
+    <button id="wyglad-wody" type="button" aria-pressed="true">wygląd: nowy</button>
+  </div>
+  <!-- noc próbna (etap 18): czy nakładki są czytelne nocą — światła jak noc w MajaCraft; prawdziwa pora dnia później.
+       Próba cienia (po 0.20.1, cien-proba.ts): cień co klatkę / po zmianie / bez — każde dotknięcie przełącza dalej -->
+  <div id="proba-pory" role="group" aria-label="Światło (próba)"><span class="podpis">Światło:</span>
+    <button type="button" data-pora="dzien" aria-pressed="true">dzień</button>
+    <button type="button" data-pora="noc" aria-pressed="false">noc (próba)</button>
+    <button id="proba-cienia" type="button" data-cien="klatka">cień co klatkę</button>
+  </div>
+  </div>
+</div>
+<!-- kompas (etap 3; od 0.20.4 okrągły w prawym dolnym rogu, obok napisu pomiaru) -->
+<button id="kompas" type="button" title="Północ do góry" aria-label="Północ do góry"><span id="igla"></span></button>
+<!-- górny pasek gry (etap 6; od 0.20.4 belka — docs/plan-interfejsu.md): app/src/pasek.ts, hud-belka.ts, hud-popyt.ts,
+     ikony rysowane w kodzie — hud-ikony.ts -->
+<div id="pasek" hidden>
+  <div id="belka">
+    <button id="p-odznaka" type="button" aria-expanded="false" aria-controls="kamienie" title="Kamienie milowe"><span class="hex"
+      data-ikona="odznaka"></span><span class="nazwa"><b id="p-nazwa"></b><small id="p-kamien"></small><span id="p-postep"
+      aria-hidden="true"><i></i></span></span></button>
+    <div id="liczby">
+      <button id="p-budzet" type="button" aria-expanded="false" aria-controls="budzet" title="Pieniądze — budżet: podatki, raport, kredyty, wykresy"><span
+        class="ik" data-ikona="pieniadze"></span><b id="p-pieniadze"></b><b id="p-pieniadze-krotko"></b><span id="p-uwaga" title="Pieniądze pod kreską" hidden>⚠</span></button>
+      <button id="p-ludzie" type="button" aria-expanded="false" aria-controls="ludzie" title="Mieszkańcy i popyt"><span class="ik"
+        data-ikona="ludzie"></span><b id="p-mieszkancy"></b></button>
+      <button id="popyt" type="button" aria-controls="ludzie" title="Popyt na strefy"></button>
+      <button id="p-prad" type="button" aria-controls="prad-panel" title="Prąd"><span class="ik" data-ikona="prad"></span><b id="p-moc">–</b></button>
+      <button id="p-zadowolenie" type="button" aria-controls="ludzie" title="Zadowolenie mieszkańców"><span class="ik"
+        data-ikona="usmiech"></span><b id="p-zadow">–</b></button>
+    </div>
+    <p id="p-data-pole"><span class="ik" data-ikona="zegar"></span><small id="p-data-opis">Data</small><b id="p-data"></b></p>
+    <div id="predkosc" role="group" aria-label="Prędkość czasu">
+      <button type="button" data-predkosc="0" aria-pressed="false" title="Pauza (drugie dotknięcie — dalej)" aria-label="Pauza"><span
+        data-ikona="pauza"></span></button>
+      <button type="button" data-predkosc="1" aria-pressed="true" title="Zwykła prędkość: tydzień gry w minutę" aria-label="Prędkość ×1"><span
+        data-ikona="x1"></span></button>
+      <button type="button" data-predkosc="2" aria-pressed="false" title="Dwa razy szybciej" aria-label="Prędkość ×2"><span data-ikona="x2"></span></button>
+      <button type="button" data-predkosc="4" aria-pressed="false" title="Cztery razy szybciej" aria-label="Prędkość ×4"><span data-ikona="x4"></span></button>
+    </div>
+    <button id="do-menu" type="button" title="Menu — zapisz i wróć do menu" aria-label="Menu" hidden><span data-ikona="zebatka"></span></button>
+  </div>
+</div>
+<!-- małe kwadraty pod belką z lewej (0.20.4): nakładki i dzwonek podpowiedzi (podpowiedz-okno.ts) -->
+<div id="boczne">
+  <button id="nakladki-przycisk" type="button" aria-expanded="false" aria-controls="nakladki-panel" title="Nakładki: dane miasta kolorem na mapie"
+    aria-label="Nakładki" hidden><span data-ikona="warstwy"></span></button>
+  <button id="pp-dzwonek" type="button" aria-expanded="false" aria-controls="podpowiedz" title="Podpowiedź: czego miastu brakuje"
+    aria-label="Podpowiedź" hidden><span data-ikona="dzwonek"></span><i id="pp-znak" aria-hidden="true" hidden>!</i></button>
+</div>
+<!-- podpowiedź w grze (15.12.2026): czego miastu brakuje (app/src/podpowiedz-okno.ts); od 0.20.4 chowa się do dzwonka -->
+<div id="podpowiedz" role="status" aria-live="polite" hidden>
+  <p><b id="pp-tekst"></b> <span id="pp-strefy" aria-hidden="true"></span><span id="pp-rada"></span></p>
+  <button id="pp-zamknij" type="button" aria-label="Zamknij podpowiedź">×</button>
+</div>
+<!-- mieszkańcy (etap 13): okno po dotknięciu liczby mieszkańców — popyt, ludzie, praca (app/src/ludzie-okno.ts) -->
+<div id="ludzie" role="dialog" aria-labelledby="ludzie-tytul" hidden>
+  <div class="naglowek"><h2 id="ludzie-tytul"><span class="ik" data-ikona="ludzie"></span>Mieszkańcy</h2><button id="ludzie-zamknij" type="button" aria-label="Zamknij">×</button></div>
+  <h3>Popyt na strefy</h3>
+  <div id="ludzie-popyt">
+    <p class="popyt-w"><span>Mieszkalna</span><span class="pas"><i class="str0"></i></span><b>0</b></p>
+    <p class="popyt-w"><span>Usługowa</span><span class="pas"><i class="str1"></i></span><b>0</b></p>
+    <p class="popyt-w"><span>Przemysłowa</span><span class="pas"><i class="str2"></i></span><b>0</b></p>
+  </div>
+  <!-- 0.20.3: skąd biorą się paski — punkty, które podnoszą i obniżają cel każdego paska (app/src/ludzie-popyt.ts) -->
+  <h3>Skąd paski</h3>
+  <dl id="ludzie-skad"></dl>
+  <h3>Ludzie, praca i towary</h3>
+  <dl id="ludzie-tresc"></dl>
+  <button id="ludzie-kamien" type="button" aria-controls="kamienie">Kamienie milowe</button>
+</div>
+<!-- kamienie milowe (etap 17): lista, powitanie (app/src/kamienie-okno.ts) -->
+<div id="kamienie" role="dialog" aria-labelledby="kamienie-tytul" hidden>
+  <div class="naglowek"><h2 id="kamienie-tytul"><span class="ik" data-ikona="odznaka"></span>Kamienie milowe</h2><button id="kamienie-zamknij" type="button" aria-label="Zamknij">×</button></div>
+  <div id="km-nowy" role="status" hidden></div>
+  <p class="bz-rada">Miasto rośnie — z liczbą mieszkańców przychodzą nagrody i nowe rzeczy do budowania.</p>
+  <ol id="km-lista"></ol>
+</div>
+<!-- budżet (etap 15): podatki, raport, kredyty (app/src/budzet-okno.ts) -->
+<div id="budzet" role="dialog" aria-labelledby="budzet-tytul" hidden>
+  <div class="naglowek"><h2 id="budzet-tytul"><span class="ik" data-ikona="pieniadze"></span>Budżet</h2><button id="budzet-zamknij" type="button" aria-label="Zamknij">×</button></div>
+  <p id="bz-ostrzezenie" role="status" hidden></p>
+  <div id="bz-zakladki" role="tablist" aria-label="Budżet">
+    <button type="button" role="tab" data-zakladka="podatki" aria-selected="true">Podatki</button>
+    <button type="button" role="tab" data-zakladka="miesiac" aria-selected="false">Miesiąc</button>
+    <button type="button" role="tab" data-zakladka="kredyty" aria-selected="false">Kredyty</button>
+    <button type="button" role="tab" data-zakladka="wykresy" aria-selected="false">Wykresy</button>
+  </div>
+  <div id="bz-podatki" role="tabpanel"></div>
+  <div id="bz-miesiac" role="tabpanel" hidden></div>
+  <div id="bz-kredyty" role="tabpanel" hidden></div>
+  <div id="bz-wykresy" role="tabpanel" hidden>
+    <p class="w-opis"><span>Pieniądze</span><b id="w-pieniadze"></b></p>
+    <canvas id="w-pieniadze-plotno" aria-label="Wykres: pieniądze miasta na koniec każdego dnia"></canvas>
+    <p class="w-opis"><span>Mieszkańcy</span><b id="w-ludzie"></b></p>
+    <canvas id="w-ludzie-plotno" aria-label="Wykres: liczba mieszkańców na koniec każdego dnia"></canvas>
+    <p class="w-opis"><span>Wpływy i wydatki</span><b id="w-miesiace"></b></p>
+    <p class="w-legenda"><i class="kl1"></i>Wpływy (podatki, nagrody) <i class="kl2"></i>Wydatki <span>jaśniej — miesiąc w toku</span></p>
+    <canvas id="w-miesiace-plotno" aria-label="Wykres: wpływy i wydatki w kolejnych miesiącach (liczby — zakładka Miesiąc)"></canvas>
+    <p class="bz-rada">Dotknij wykresu albo przesuń po nim palcem, żeby zobaczyć liczby z jednego dnia albo miesiąca.</p>
+  </div>
+</div>
+<!-- karta budynku (etap 16): okno po dotknięciu budynku (app/src/karta-okno.ts) -->
+<div id="karta" role="dialog" aria-labelledby="karta-tytul" hidden>
+  <div class="naglowek"><h2 id="karta-tytul">Budynek</h2><button id="karta-zamknij" type="button" aria-label="Zamknij">×</button></div>
+  <dl id="karta-tresc"></dl>
+</div>
+<!-- bankructwo (etap 15): trzy miesiące pod kreską — czas w mieście staje (app/src/budzet-okno.ts) -->
+<div id="bankrut" role="alertdialog" aria-labelledby="bankrut-tytul" aria-describedby="bankrut-opis" hidden>
+  <div class="okno">
+    <h2 id="bankrut-tytul">Upadłość miasta</h2>
+    <p id="bankrut-opis">Miasto nie ma z czego spłacić długu i czas w nim stanął —
+      to miasto można już tylko oglądać. Nowe miasto zaczniesz w menu.</p>
+    <div class="przyciski"><button id="bankrut-menu" type="button" class="glowny">Wróć do menu</button><button id="bankrut-ogladaj"
+      type="button">Obejrzyj miasto</button></div>
+  </div>
+</div>
+<!-- nakładki (etap 18): kwadrat pod belką (#boczne) i panel — wybór, legenda, opis (app/src/nakladki-narzedzie.ts) -->
+<div id="nakladki-panel" hidden>
+  <div id="n-wybor" role="group" aria-label="Nakładka"></div>
+  <div id="n-legenda"><div id="n-barwy"></div><div id="n-napisy"></div><p id="n-znaki" hidden><span id="n-znak"></span><span id="n-znak-napis"></span></p></div>
+  <p id="n-info" role="status"></p>
+</div>
+<!-- drogi (etap 10): rodzaje z ceną, kształt, wyburzanie (app/src/drogi-narzedzie.ts); 0.21.0 gotowe skrzyżowanie i ronda,
+     0.25.2 wielkość ronda (app/src/drogi-gotowe.ts) -->
+<button id="drogi-przycisk" class="duzy" type="button" aria-expanded="false" aria-controls="drogi-panel" hidden><span
+  class="ik" data-ikona="droga"></span><span class="napis">Drogi</span></button>
+<div id="drogi-panel" hidden>
+  <div id="d-rodzaje" role="group" aria-label="Rodzaj drogi"></div>
+  <div id="d-tryby" role="group" aria-label="Kształt drogi, gotowe skrzyżowanie albo wyburzanie">
+    <button type="button" data-tryb="prosta" aria-pressed="false">Prosta</button>
+    <button type="button" data-tryb="luk" aria-pressed="true">Łuk</button>
+    <button type="button" data-tryb="wyburz" aria-pressed="false">Wyburz</button>
+    <button type="button" data-tryb="skrzyzowanie" aria-pressed="false">Skrzyżowanie</button>
+    <button type="button" data-tryb="rondo" aria-pressed="false">Rondo</button>
+    <button type="button" data-tryb="kwadrat" aria-pressed="false">Rondo kwadratowe</button>
+  </div>
+  <div id="d-wielkosc" role="group" aria-label="Wielkość ronda"><button type="button" data-wielkosc="0">Małe</button>
+    <button type="button" data-wielkosc="1">Średnie</button><button type="button" data-wielkosc="2">Duże</button></div>
+  <p id="d-info" role="status"></p>
+</div>
+<!-- strefy (etap 11): sześć stref z barwą, zdejmowanie, pędzle (app/src/strefy-narzedzie.ts) -->
+<button id="strefy-przycisk" class="duzy" type="button" aria-expanded="false" aria-controls="strefy-panel" hidden><span
+  class="ik" data-ikona="strefy"></span><span class="napis">Strefy</span></button>
+<div id="strefy-panel" hidden>
+  <div id="s-rodzaje" role="group" aria-label="Strefa"></div>
+  <div id="s-pedzle" role="group" aria-label="Zdejmowanie i sposób malowania">
+    <button id="s-zdejmij" type="button" aria-pressed="false">Zdejmij</button>
+    <button type="button" data-pedzel="kwartal" aria-pressed="true">Kwartał</button>
+    <button type="button" data-pedzel="prostokat" aria-pressed="false">Prostokąt</button>
+    <button type="button" data-pedzel="maly" aria-pressed="false">Mały pędzel</button>
+    <button type="button" data-pedzel="duzy" aria-pressed="false">Duży pędzel</button>
+  </div>
+  <p id="s-info" role="status"></p>
+</div>
+<!-- prąd (etap 19): elektrownie z ceną i mocą, linia przesyłowa, wyburzanie (app/src/prad-narzedzie.ts) -->
+<!-- strefy (0.20.3): ramka prostokąta przeciągniętego palcem (app/src/strefy-narzedzie.ts) -->
+<div id="s-ramka" hidden></div>
+<button id="prad-przycisk" class="duzy" type="button" aria-expanded="false" aria-controls="prad-panel" hidden><span
+  class="ik" data-ikona="blyskawica"></span><span class="napis">Prąd</span></button>
+<div id="prad-panel" hidden>
+  <!-- 0.20.5: bilans — produkcja i potrzeba, pasek zużycia, co zrobić; „Jak to działa?” (app/src/prad-bilans.ts) -->
+  <div id="e-bilans" role="status">
+    <p id="e-liczby"><span>Produkcja <b id="e-moc">–</b></span> <span>Potrzeba <b id="e-potrzeba">–</b></span></p>
+    <p id="e-stan"></p>
+    <button id="e-jak" type="button" aria-expanded="false" aria-controls="e-wyjasnienie">Jak to działa?</button>
+    <div id="e-pasek"><span id="e-zuzycie"></span></div>
+  </div>
+  <ol id="e-wyjasnienie" hidden></ol>
+  <!-- 0.23.1: elektrownie i tryby w jednej siatce — piąta (wodna) w rzędzie z Linią i Wyburz, panel bez przewijania -->
+  <div id="e-przyciski">
+    <div id="e-rodzaje" role="group" aria-label="Elektrownia"></div>
+    <div id="e-tryby" role="group" aria-label="Linia przesyłowa albo wyburzanie">
+      <button type="button" data-tryb="linia" aria-pressed="false">Linia</button>
+      <button type="button" data-tryb="wyburz" aria-pressed="false">Wyburz</button>
+    </div>
+  </div>
+  <p id="e-info" role="status"></p>
+</div>
+<div id="woda-panel" hidden>
+  <div id="w-tryby" role="group" aria-label="Pędzel wody">
+    <button type="button" data-tryb="wlej" aria-pressed="true">Wlej</button>
+    <button type="button" data-tryb="osusz" aria-pressed="false">Osusz</button>
+    <button id="w-gotowe" type="button">Gotowe</button>
+    <button type="button" data-pedzel="maly" aria-pressed="false">Mały pędzel</button>
+    <button type="button" data-pedzel="duzy" aria-pressed="true">Duży pędzel</button>
+  </div>
+  <p id="w-info" role="status"></p>
+</div>
+<main id="start" class="schowany">
+  <img id="logo" src="ikona.png" alt="" width="128" height="128">
+  <h1>City Voxrama</h1>
+  <p id="podtytul">Budowanie i prowadzenie miasta</p>
+  <p id="stan">Liczę mapę…</p>
+</main>
+<!-- menu (etap 5): ekran główny, nowe miasto, moje miasta; listy budowane w app/src/menu.ts -->
+<!-- po „Wyjdź z gry”: w telefonie aplikacja się zamyka, w przeglądarce zostaje ten napis -->
+<section id="koniec" hidden><p>Gra zakończona, miasto zapisane.<small>Możesz zamknąć kartę przeglądarki.</small></p></section>
+<section id="menu">
+  <div id="m-glowne" class="ekran">
+    <img class="logo" src="ikona.png" alt="" width="128" height="128">
+    <h1>City Voxrama</h1>
+    <p class="podtytul">Budowanie i prowadzenie miasta</p>
+    <div class="przyciski">
+      <button id="m-dalej" type="button" class="glowny" hidden>Graj dalej<small id="m-dalej-nazwa"></small></button>
+      <button id="m-nowe" type="button">Nowe miasto</button>
+      <button id="m-miasta" type="button">Moje miasta<small id="m-ile"></small></button>
+      <button id="m-z-pliku" type="button">Wczytaj kopię z pliku</button>
+      <button id="m-budynki" type="button">Kreator budynków<small id="m-ile-b"></small></button>
+    </div>
+    <p id="wersja"></p>
+    <!-- wyjście z gry (prośba autora 14.12.2026): zapis, koniec liczenia w tle, zamknięcie aplikacji -->
+    <button id="m-wyjdz" type="button">Wyjdź z gry</button>
+  </div>
+  <div id="m-nowe-ekran" class="ekran" hidden>
+    <h2>Nowe miasto</h2>
+    <label for="n-nazwa">Nazwa miasta</label>
+    <input id="n-nazwa" type="text" maxlength="40" autocomplete="off" spellcheck="false" placeholder="Moje miasto">
+    <p class="etykieta" id="n-mapy-opis">Mapa</p>
+    <div id="n-mapy" role="radiogroup" aria-labelledby="n-mapy-opis"></div>
+    <p class="opis">Cała mapa ma 3 × 3 km. Miasto zaczyna na środkowym kafelku 1 × 1 km (jasna ramka) — sąsiednie kafle dokupisz później.</p>
+    <div class="dol">
+      <button id="n-wroc" type="button">Wróć</button>
+      <button id="n-zaloz" type="button" class="glowny">Załóż miasto</button>
+    </div>
+  </div>
+  <div id="m-miasta-ekran" class="ekran" hidden>
+    <h2>Moje miasta</h2>
+    <ul id="lista"></ul>
+    <p id="lista-pusta" hidden>Nie masz jeszcze żadnego miasta.</p>
+    <div class="dol">
+      <button id="l-wroc" type="button">Wróć</button>
+    </div>
+  </div>
+  <!-- kreator budynków (etap 7): nowy budynek i lista projektów; app/src/menu-budynki.ts -->
+  <div id="m-budynki-ekran" class="ekran" hidden>
+    <h2>Kreator budynków</h2>
+    <label for="b-nazwa">Nazwa budynku</label>
+    <input id="b-nazwa" class="pole-nazwy" type="text" maxlength="40" autocomplete="off" spellcheck="false" placeholder="Mój budynek">
+    <p class="etykieta" id="b-rozmiary-opis">Działka</p>
+    <div id="b-rozmiary" role="radiogroup" aria-labelledby="b-rozmiary-opis"></div>
+    <p class="opis">Budujesz z pełnych klocków, półklocków i kostek ¼ oraz 1/16 klocka. Budynek zapisuje się sam.</p>
+    <button id="b-zaloz" type="button" class="glowny">Nowy budynek</button>
+    <h2 class="drugi">Moje budynki</h2>
+    <ul id="b-lista" class="lista"></ul>
+    <p id="b-pusta" hidden>Nie masz jeszcze żadnego budynku.</p>
+    <div class="dol">
+      <button id="b-wroc" type="button">Wróć</button>
+    </div>
+  </div>
+</section>
+<!-- ekran kreatora (etap 7): pole gestów na całym ekranie, u góry nazwa i Cofnij / Ponów, na dole (albo z prawej, gdy
+     telefon obrócony) narzędzia, wielkości, piętro i materiały; app/src/kreator.ts -->
+<section id="kreator" hidden>
+  <div id="k-pole"></div>
+  <div id="k-gora">
+    <button id="k-wyjdz" type="button" title="Zapisz i wróć do menu" aria-label="Zapisz i wróć do menu"><span></span></button>
+    <p id="k-tytul"><strong id="k-nazwa"></strong><small id="k-info"></small></p>
+    <button id="k-monolit" type="button" title="Podgląd bryły w mieście" aria-label="Podgląd bryły w mieście">Klocki</button>
+    <button id="k-cofnij" type="button" title="Cofnij" aria-label="Cofnij">↶</button>
+    <button id="k-ponow" type="button" title="Ponów" aria-label="Ponów">↷</button>
+  </div>
+  <div id="k-panel">
+    <div id="k-narzedzia" role="group" aria-label="Narzędzie">
+      <button type="button" data-narzedzie="postaw" aria-pressed="true">Postaw</button>
+      <button type="button" data-narzedzie="usun" aria-pressed="false">Usuń</button>
+      <button type="button" data-narzedzie="maluj" aria-pressed="false">Maluj</button>
+      <button type="button" data-narzedzie="pipeta" aria-pressed="false" title="Pipeta — dotknij klocka, żeby wziąć jego materiał">Pipeta</button>
+      <button id="k-obszar" type="button" aria-pressed="false" title="Obszar — dwa dotknięcia: dwa narożniki">Obszar</button>
+    </div>
+    <div id="k-rzad">
+      <div id="k-rozmiary" role="group" aria-label="Wielkość">
+        <button type="button" data-rozmiar="klocek" aria-pressed="true" title="Pełny klocek 1 m">Klocek</button>
+        <button type="button" data-rozmiar="polklocek" aria-pressed="false" title="Półklocek (pół wysokości)">½</button>
+        <button type="button" data-rozmiar="cwierc" aria-pressed="false" title="Kostka ¼ klocka">¼</button>
+        <button type="button" data-rozmiar="szesnastka" aria-pressed="false" title="Kostka 1/16 klocka">1/16</button>
+      </div>
+      <div id="k-pietra" role="group" aria-label="Piętro">
+        <button id="k-pietro-dol" type="button" title="Piętro niżej (wyżej schowane)" aria-label="Piętro niżej">▼</button>
+        <span id="k-pietro">Wszystkie</span>
+        <button id="k-pietro-gora" type="button" title="Piętro wyżej" aria-label="Piętro wyżej">▲</button>
+      </div>
+    </div>
+    <div id="k-grupy" role="group" aria-label="Grupy materiałów"></div>
+    <p id="k-material"></p>
+    <div id="k-materialy" role="group" aria-label="Materiał"></div>
+  </div>
+</section>
+<div id="pytanie" role="alertdialog" aria-modal="true" aria-labelledby="pytanie-tekst" hidden>
+  <div class="okno">
+    <p id="pytanie-tekst"></p>
+    <div class="dol">
+      <button id="pytanie-nie" type="button">Zostaw</button>
+      <button id="pytanie-tak" type="button" class="niebezpieczny">Usuń</button>
+    </div>
+  </div>
+</div>
+<div id="b-miejsce" role="dialog" aria-modal="true" aria-labelledby="bm-tytul" hidden>
+  <div class="okno">
+    <p id="bm-tytul"></p>
+    <div id="bm-strefy" class="wybor" role="radiogroup" aria-label="Strefa"></div>
+    <div id="bm-poziomy" class="wybor" role="radiogroup" aria-label="Poziom zabudowy"></div>
+    <div id="bm-uslugi" class="wybor" role="radiogroup" aria-label="Usługa miasta" hidden></div>
+    <div class="dol">
+      <button id="bm-anuluj" type="button">Anuluj</button>
+      <button id="bm-wyjmij" type="button" class="niebezpieczny">Wyjmij</button>
+      <button id="bm-zapisz" type="button" class="glowny">Do biblioteki</button>
+    </div>
+  </div>
+</div>
+<p id="komunikat" role="status" hidden></p>
+<script src="strona.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

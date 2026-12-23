@@ -1,0 +1,260 @@
+/* City Voxrama — nowy wygląd ekranu gry (0.20.4, plan docs/plan-interfejsu.md: jak w klipie autora z Google Flow).
+   Ciemna belka u góry (odznaka miasta, liczby z ikonami, zegar popytu, prąd, zadowolenie, data, prędkość, zębatka menu),
+   pod nią z lewej małe kwadraty (nakładki, dzwonek podpowiedzi), w lewym dolnym rogu duże przyciski narzędzi z napisami,
+   w prawym dolnym rogu okrągły kompas i mała pigułka pomiaru. Wszystko pod belką liczy się od zmiennej --belka (dół belki
+   w px, hud-belka.ts) — długie liczby w pionie zawijają się do drugiej linii i belka rośnie. Ikony — hud-ikony.ts.
+   Wczytywany po styl.css i styl-menu.css: tu położenie i wygląd elementów gry, tam wnętrze paneli i okien.
+   0.23.3 (decyzja autora 21.12.2026 „Przekonałeś mnie, zrób kółka”): lekki interfejs — belka bez ciemnego tła (napisy
+   z obrysem, mapa pod belką przyjmuje dotyk między przyciskami), małe przyciski i narzędzia w półprzezroczystych kółkach
+   z podpisem, zegar popytu w takim samym kółku; gdy palec rysuje przy otwartym narzędziu, reszta przygasa (hud-rysowanie.ts).
+   Bez rozmycia tła i bez filtrów — tylko obrys napisów i półprzezroczyste tła (nie kosztują klatek nad mapą). */
+:root { --belka: 54px; --belka-tlo: rgba(18, 22, 28, 0.9); --kafel: rgba(22, 26, 32, 0.86); --kafel-brzeg: rgba(242, 237, 228, 0.14);
+  --lewo: max(8px, env(safe-area-inset-left)); --prawo: max(8px, env(safe-area-inset-right)); --dol: max(8px, env(safe-area-inset-bottom));
+  --gora-okien: calc(var(--belka) + 8px);
+  --kolko: rgba(18, 22, 28, 0.62); --kolko-brzeg: rgba(255, 255, 255, 0.22);
+  --kolko-ramka: inset 0 0 0 1px var(--kolko-brzeg), 0 2px 6px rgba(0, 0, 0, 0.3);
+  --obrys: 0 0 2px #000, 0 1px 2px rgba(0, 0, 0, 0.9), 0 0 6px rgba(0, 0, 0, 0.6); }
+.ik { display: inline-grid; place-items: center; flex: none; }
+.ik svg, [data-ikona] > svg { display: block; width: 100%; height: 100%; }
+
+/* belka: przyciski bez ramek, liczby obok ikon; od 0.23.3 bez tła — napisy z obrysem, ikony na ciemnym kółeczku, a dotyk
+   między przyciskami idzie do mapy */
+#pasek { position: fixed; z-index: 0; top: 0; left: 0; right: 0; pointer-events: none; }
+#belka { position: relative; pointer-events: none; color: #f2f2f2; background: none; text-shadow: var(--obrys);
+  padding: max(4px, env(safe-area-inset-top)) var(--prawo) 4px var(--lewo); }
+#belka button { margin: 0; padding: 0; border: 0; border-radius: 10px; background: transparent; color: inherit; font: inherit; text-shadow: inherit; cursor: pointer;
+  pointer-events: auto; }
+#liczby .ik, #p-data-pole .ik { border-radius: 50%; background: rgba(0, 0, 0, 0.3); box-shadow: 0 0 4px 2px rgba(0, 0, 0, 0.35); }
+#belka b { font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums; }
+#p-odznaka { display: flex; align-items: center; gap: 7px; min-width: 0; height: 44px; padding: 0 4px 0 0; text-align: left; }
+#p-odznaka .hex { width: 34px; height: 38px; }
+#p-odznaka .nazwa { display: flex; flex-direction: column; min-width: 0; line-height: 1.15; }
+#p-nazwa { overflow: hidden; text-overflow: ellipsis; font-size: 13px; font-weight: 700; }
+#p-kamien { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #b8bec6; font-size: 10px; }
+#p-postep { display: block; width: 88px; max-width: 100%; height: 4px; margin-top: 3px; border-radius: 2px; background: rgba(0, 0, 0, 0.5);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.2); overflow: hidden; }
+#p-postep i { display: block; width: 0; height: 100%; background: #5cc94a; }
+#liczby { display: flex; align-items: center; min-width: 0; }
+#liczby > button { display: flex; align-items: center; gap: 5px; height: 44px; padding: 0 4px; }
+#liczby .ik { width: 18px; height: 18px; }
+#liczby b { font-size: 13px; }
+#p-uwaga { color: #ff8a70; font-weight: 700; }
+#p-pieniadze-krotko { display: none; }
+#p-budzet[aria-expanded="true"], #p-ludzie[aria-expanded="true"], #p-odznaka[aria-expanded="true"] { background: rgba(255, 210, 120, 0.18); }
+#p-prad.brak b { color: #ff9a85; }
+#p-zadowolenie[data-ocena="srednio"] .twarz { fill: #e9c23a; }
+#p-zadowolenie[data-ocena="zle"] .twarz { fill: #e8664f; }
+#p-zadowolenie[data-ocena=""] .twarz { fill: #8a929c; }
+/* zegar popytu: okrągła tarcza w belce, wysoka jak przyciski belki (od 0.21.3 — wcześniej 58 px, wisiała pod belką);
+   od 0.23.3 w takim samym półprzezroczystym kółku jak reszta przycisków (autor 21.12.2026: „Zegar popytu ma zostać”) */
+#belka #popyt { flex: none; width: 44px; height: 44px; border-radius: 50%; background: var(--kolko); box-shadow: var(--kolko-ramka); }
+#popyt svg { display: block; width: 44px; height: 44px; }
+#popyt text { font-family: inherit; font-weight: 700; font-size: 11.5px; }
+#p-data-pole { display: flex; align-items: center; gap: 5px; margin: 0; white-space: nowrap; }
+#p-data-pole .ik { width: 16px; height: 16px; }
+#p-data { font-size: 13px; }
+#p-data-opis { display: none; }
+#pasek.pauza #p-data { color: var(--akcent); }
+#pasek:is(.bankrut, .kryzys) #p-data-opis { display: inline; color: #f0716f; font-size: 11px; font-weight: 700; }
+/* małe kółka (0.23.3; prędkość, zębatka, nakładki, dzwonek, kompas): pole dotyku 44 px, widoczne kółko 38 px rysuje ::before —
+   między kółkami prześwituje mapa, a kciuk trafia jak w przycisk 44 px (rada Geminiego przekazana przez autora 21.12.2026) */
+#predkosc button, #belka #do-menu, #boczne button, #kompas { position: relative; isolation: isolate; display: grid; place-items: center; width: 44px;
+  height: 44px; padding: 0; border: 0; border-radius: 50%; background: none; color: #f2f2f2; cursor: pointer; pointer-events: auto; }
+#predkosc button::before, #belka #do-menu::before, #boczne button::before, #kompas::before { position: absolute; z-index: -1; inset: 3px;
+  border-radius: 50%; background: var(--kolko); box-shadow: var(--kolko-ramka); content: ""; }
+#predkosc button[aria-pressed="true"], #boczne button[aria-expanded="true"] { color: var(--akcent); }
+#predkosc button[aria-pressed="true"]::before, #boczne button[aria-expanded="true"]::before { background: rgba(60, 48, 24, 0.85);
+  box-shadow: inset 0 0 0 2px #e8c25a, 0 2px 6px rgba(0, 0, 0, 0.3); }
+#predkosc { display: flex; pointer-events: none; }
+#predkosc button .ik, #predkosc button > span { display: block; width: 20px; height: 20px; }
+#do-menu { position: relative; flex: none; }
+#do-menu > span { display: block; width: 22px; height: 22px; }
+
+/* telefon w pionie: belka w dwóch rzędach — odznaka, data, zegar popytu i zębatka; pod nimi liczby (długie zawijają się);
+   pod belką jeden rząd: małe kwadraty z lewej, prędkość w dymku z prawej (0.21.3, wybór autora po zrzutach z Honora —
+   wcześniej zegar wisiał pod belką, a prędkość schodkiem niżej) */
+@media (orientation: portrait) {
+  #belka { display: grid; grid-template-columns: minmax(0, 1fr) auto 44px auto; grid-template-areas: "odznaka data . menu" "liczby liczby liczby liczby";
+    align-items: center; column-gap: 6px; row-gap: 0; }
+  #p-odznaka { grid-area: odznaka; }
+  #p-data-pole { grid-area: data; }
+  #do-menu { grid-area: menu; }
+  #liczby { grid-area: liczby; flex-wrap: wrap; justify-content: space-between; column-gap: 2px; }
+  #liczby > button { gap: 3px; padding: 0 2px; }
+  #liczby .ik { width: 16px; height: 16px; }
+  #liczby b { font-size: 12.5px; }
+  /* 0.22.1 (zrzut autora 21.12.2026): kwota ponad 10 mln zł wypychała buźkę do drugiego rzędu — także w pionie krótka kwota
+     (do miliona taka sama jak pełna, wyżej 12,6 mln zł; pełna w oknie Budżet i w podpowiedzi przycisku) */
+  #p-pieniadze { display: none; }
+  #p-pieniadze-krotko { display: inline; }
+  /* zegar w pierwszym rzędzie, w pustej kolumnie przed zębatką (w HTML stoi wśród liczb — położony względem belki) */
+  #belka #popyt { position: absolute; top: max(4px, env(safe-area-inset-top)); right: calc(var(--prawo) + 50px); }
+  /* 0.23.3: cztery kółka zamiast dymku — tak wysokie jak małe kółka z lewej */
+  #predkosc { position: fixed; right: var(--prawo); top: calc(var(--belka) + 8px); }
+  /* okna pod rzędem kwadratów i dymkiem prędkości — pauza działa też przy otwartym oknie (powitanie kamienia przychodzi w czasie gry) */
+  :root { --gora-okien: calc(var(--belka) + 60px); }
+}
+/* telefon obrócony: jedna belka — odznaka, liczby z zegarem w środku, prędkość, zębatka; data w zakładce pod belką z lewej;
+   od 0.21.3 więcej luzu: krótka kwota (2,16 mln zł), równe odstępy między liczbami, zegar w belce */
+@media (orientation: landscape) {
+  #belka { display: flex; align-items: center; gap: 8px; height: calc(46px + max(0px, env(safe-area-inset-top))); }
+  /* przy ciasnym ekranie (wcięcie aparatu) najpierw zwęża się odznaka (nazwa z wielokropkiem), liczby nie zachodzą na prędkość */
+  #p-odznaka { flex: 0 1 auto; }
+  #liczby { flex: 1 0 auto; align-self: stretch; justify-content: space-evenly; gap: 10px; }
+  #liczby > button { gap: 4px; padding: 0 3px; }
+  #liczby .ik { width: 16px; height: 16px; }
+  #p-pieniadze { display: none; }
+  #p-pieniadze-krotko { display: inline; }
+  #p-data-pole { position: fixed; left: 0; top: var(--belka); height: 28px; padding: 0 12px 0 var(--lewo); color: #f2f2f2; }
+}
+
+/* małe kwadraty pod belką z lewej: nakładki i dzwonek podpowiedzi (w pionie obok siebie, w poziomie pod zakładką daty jeden pod drugim);
+   od 0.23.3 kółka */
+#boczne { position: fixed; left: var(--lewo); top: calc(var(--belka) + 8px); display: flex; flex-direction: column; gap: 8px; pointer-events: none; }
+@media (orientation: portrait) { #boczne { flex-direction: row; } }
+@media (orientation: landscape) { #boczne { top: calc(var(--belka) + 36px); } }
+#boczne button > span { display: block; width: 22px; height: 22px; }
+#pp-znak { position: absolute; top: -5px; right: -5px; display: grid; place-items: center; width: 17px; height: 17px; border-radius: 50%;
+  background: #e8503a; color: #fff; font-size: 11px; font-style: normal; font-weight: 800; }
+
+/* narzędzia w lewym dolnym rogu: od 0.23.3 kółko 44 px z ikoną i podpis z obrysem pod nim (napisy zostają — decyzja autora
+   16.12.2026); otwarte narzędzie ma jasną obwódkę. Cały przycisk (kółko i podpis) jest pod palec. */
+.duzy { position: fixed; bottom: var(--dol); display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 2px;
+  width: 56px; height: 62px; padding: 0; border: 0; border-radius: 12px; background: none; color: #f2f2f2; font: inherit; font-size: 11px;
+  font-weight: 600; line-height: 13px; text-shadow: var(--obrys); cursor: pointer; }
+.duzy .ik { box-sizing: border-box; width: 44px; height: 44px; padding: 9px; border-radius: 50%; background: var(--kolko); box-shadow: var(--kolko-ramka); }
+.duzy .napis { white-space: nowrap; }
+.duzy[aria-expanded="true"] { color: var(--akcent); }
+.duzy[aria-expanded="true"] .ik { background: rgba(60, 48, 24, 0.85); box-shadow: inset 0 0 0 2px var(--akcent), 0 0 0 1px rgba(0, 0, 0, 0.4), 0 2px 6px rgba(0, 0, 0, 0.3); }
+#drogi-przycisk { left: var(--lewo); }
+#strefy-przycisk { left: calc(var(--lewo) + 56px); }
+#media-przycisk { left: calc(var(--lewo) + 112px); }
+#uslugi-przycisk { left: calc(var(--lewo) + 168px); }
+/* 0.23.1: „!” przed wezbraniem rzeki i w czasie wezbrania (od 0.24.0 na kółku Media i zakładce Woda) */
+.duzy .uwaga[hidden] { display: none; }
+.duzy .uwaga { position: absolute; top: -4px; right: 0; display: grid; place-items: center; width: 17px; height: 17px; border-radius: 50%;
+  background: #e8503a; color: #fff; font-size: 11px; font-style: normal; font-weight: 800; text-shadow: none; }
+
+/* 0.24.0 (etap 21): Prąd, Woda i Śmieci to zakładki na górze panelu kółka „Media” (media.ts) — ikona i podpis obok siebie */
+:is(#media-zakladki, #uslugi-zakladki) { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 6px; }
+:is(#media-zakladki, #uslugi-zakladki) .zakladka { position: relative; display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 40px;
+  padding: 2px 6px; border: 1px solid rgba(242, 237, 228, 0.3); border-radius: 10px; background: rgba(242, 237, 228, 0.08);
+  color: var(--tekst); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+:is(#media-zakladki, #uslugi-zakladki) .ik { width: 20px; height: 20px; }
+/* etap 24: cztery zakładki Usług w jednym rzędzie — w pionie ikona nad napisem */
+#uslugi-zakladki { grid-template-columns: repeat(5, 1fr); gap: 4px; }
+@media (orientation: portrait) { #uslugi-zakladki .zakladka { flex-direction: column; gap: 1px; padding: 3px 0; font-size: 12px; } }
+:is(#media-zakladki, #uslugi-zakladki) .zakladka[aria-expanded="true"] { border-color: var(--akcent); background: rgba(255, 210, 120, 0.22); color: var(--akcent); }
+:is(#media-zakladki, #uslugi-zakladki) .uwaga[hidden] { display: none; }
+:is(#media-zakladki, #uslugi-zakladki) .uwaga { position: absolute; top: -6px; right: -4px; display: grid; place-items: center; width: 17px; height: 17px;
+  border-radius: 50%; background: #e8503a; color: #fff; font-size: 11px; font-style: normal; font-weight: 800; }
+
+/* 0.23.3: gdy palec rysuje przy otwartym narzędziu, belka, kółka i róg przygasają — zostaje mapa, panel i wybrane narzędzie
+   (html[data-rysuje], hud-rysowanie.ts); przezroczystość składa karta graficzna, bez przerysowania strony */
+#pasek, #boczne, .duzy, #kompas, #pomiar { transition: opacity 0.2s; }
+html[data-rysuje] #pasek, html[data-rysuje] #boczne, html[data-rysuje] .duzy:not([aria-expanded="true"]), html[data-rysuje] #kompas,
+html[data-rysuje] #pomiar { opacity: 0.3; }
+
+/* panele narzędzi: w pionie na całą szerokość nad dużymi przyciskami (nie wyżej niż pod małymi kwadratami); w telefonie
+   obróconym wąską kolumną z prawej, nad kompasem — z lewej są małe kwadraty, a niski ekran musi zmieścić panel Strefy */
+#drogi-panel, #strefy-panel, #woda-panel, #prad-panel, #wod-panel, #smi-panel, #zdr-panel, #edu-panel, .usl-panel,
+#nakladki-panel { position: fixed; z-index: 0; left: var(--lewo); right: auto;
+  bottom: calc(var(--dol) + 70px); width: min(380px, calc(100% - 16px)); max-height: calc(100% - var(--dol) - 70px - var(--belka) - 60px);
+  overflow-y: auto; overscroll-behavior: contain; padding: 8px; border: 1px solid var(--kafel-brzeg); border-radius: 12px; background: var(--belka-tlo); }
+#woda-panel { bottom: calc(var(--dol) + 70px); }
+@media (orientation: landscape) {
+  #drogi-panel, #strefy-panel, #woda-panel, #prad-panel, #wod-panel, #smi-panel, #zdr-panel, #edu-panel, .usl-panel,
+  #nakladki-panel { left: auto; right: var(--prawo); bottom: calc(var(--dol) + 52px);
+    width: min(350px, calc(100% - 16px)); max-height: calc(100% - var(--dol) - 52px - var(--belka) - 8px); }
+}
+/* 0.25.2 (pytanie 10d): w poziomie wielkość ronda stoi szyną tuż z lewej strony panelu Drogi, przy jego dole (od 0.26.1 nad
+   okiem paneli) — jak zakładki Mediów; w panelu nie ma na nią miejsca (napis z ceną chowałby się pod dolną krawędzią) */
+@media (orientation: landscape) {
+  html:is([data-drogi="rondo"], [data-drogi="kwadrat"]) #d-wielkosc { position: fixed; z-index: 0; margin: 0; padding: 4px; grid-template-columns: 72px;
+    gap: 4px; right: calc(var(--prawo) + min(350px, 100% - 16px) + 6px); bottom: calc(var(--dol) + 52px + 46px);
+    border: 1px solid var(--kafel-brzeg); border-radius: 12px; background: var(--belka-tlo); }
+}
+@media (orientation: landscape) and (max-height: 560px) {
+  #drogi-panel, #strefy-panel, #woda-panel, #prad-panel, #wod-panel, #smi-panel, #zdr-panel, #edu-panel, .usl-panel,
+  #nakladki-panel { padding: 6px; }
+}
+
+/* 0.26.1 (prośba autora 22.12.2026): oko chowa i pokazuje panel otwartego narzędzia (hud-oko.ts ustawia right i bottom
+   z panelu) — w pionie w prawym dolnym rogu panelu, a ostatni wiersz panelu (napis) ma z prawej miejsce na oko; w poziomie
+   tuż z lewej strony panelu przy jego dole (szyna wielkości ronda nad okiem); pole dotyku 40 px, widoczne kółko 36 px;
+   gdy panel schowany — złota obwódka (trzeba wiedzieć, gdzie go odzyskać) */
+#oko-paneli { position: fixed; z-index: 0; isolation: isolate; display: grid; place-items: center; width: 40px; height: 40px; padding: 0;
+  border: 0; border-radius: 50%; background: none; cursor: pointer; touch-action: manipulation; }
+#oko-paneli[hidden] { display: none; }
+#oko-paneli::before { position: absolute; z-index: -1; inset: 2px; border-radius: 50%; background: var(--kolko); box-shadow: var(--kolko-ramka);
+  content: ""; }
+#oko-paneli[aria-expanded="false"]::before { background: rgba(60, 48, 24, 0.85); box-shadow: inset 0 0 0 2px #e8c25a, 0 2px 6px rgba(0, 0, 0, 0.3); }
+#oko-paneli svg { width: 22px; height: 22px; }
+:is(#d-info, #s-info, #w-info, #e-info, #wo-info, #sm-info, #zd-info, #ed-info, .usl-info, #n-info) { padding-right: 38px; }
+@media (orientation: landscape) { :is(#d-info, #s-info, #w-info, #e-info, #wo-info, #sm-info, #zd-info, #ed-info, .usl-info, #n-info) { padding-right: 0; } }
+
+/* 0.24.0: w poziomie zakładki Mediów stoją szyną tuż z lewej strony panelu, równo z jego górą (media.ts ustawia top i right;
+   szyna leży w stronie, nie w panelu, który przewija się i uciąłby ją) — u góry panel (najwyżej 246 px na Honorze) musiałby
+   się przewijać; panel zostaje szeroki jak przed etapem 21 (podpis zakładki zostaje dla czytnika ekranu) */
+:is(#media-zakladki, #uslugi-zakladki)[hidden] { display: none; }
+@media (orientation: landscape) {
+  :is(#media-zakladki, #uslugi-zakladki) { position: fixed; z-index: 0; grid-template-columns: 40px; gap: 4px; margin: 0; padding: 4px;
+    border: 1px solid var(--kafel-brzeg); border-radius: 12px; background: var(--belka-tlo); }
+  :is(#media-zakladki, #uslugi-zakladki) .zakladka { width: 40px; padding: 0; }
+  :is(#media-zakladki, #uslugi-zakladki) .napis { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  /* etap 25: pięć zakładek Usług w dwóch kolumnach (szyna 92 × 136 px) — w jednej (224 px) nie zostałoby miejsca na oko pod nią;
+     panele Usług co najmniej tak wysokie jak szyna z okiem */
+  #uslugi-zakladki { grid-template-columns: 40px 40px; }
+  #zdr-panel, #edu-panel, .usl-panel { min-height: min(184px, calc(100% - var(--dol) - 52px - var(--belka) - 8px)); }
+}
+
+/* prawy dolny róg: okrągły kompas i pigułka pomiaru obok (w pionie same klatki — reszta w panelu po dotknięciu) */
+#kompas { position: fixed; top: auto; left: auto; right: var(--prawo); bottom: var(--dol); }
+#igla { inset: 8px; }
+#pomiar { position: fixed; left: auto; right: calc(var(--prawo) + 52px); bottom: var(--dol); isolation: isolate; display: flex; align-items: center;
+  min-height: 44px; max-width: calc(100% - var(--lewo) - 224px - 52px - var(--prawo)); padding: 0 10px; border-radius: 10px; background: none;
+  color: #e4e8ec; font-size: 11px; line-height: 1.2; white-space: nowrap; text-shadow: var(--obrys); }
+#pomiar::before { position: absolute; z-index: -1; inset: 9px 0; border-radius: 13px; background: var(--kolko); content: ""; }
+#pomiar[aria-expanded="true"]::before { background: rgba(60, 48, 24, 0.9); }
+#pomiar b { font-weight: 600; }
+#pomiar span { overflow: hidden; text-overflow: ellipsis; }
+@media (orientation: portrait) { #pomiar span { display: none; } }
+#panel { left: auto; right: var(--prawo); bottom: calc(var(--dol) + 70px); max-width: calc(100% - 16px);
+  max-height: calc(100% - var(--dol) - 70px - var(--belka) - 60px); }
+/* telefon obrócony: panel pomiaru nie zasłania małych kwadratów z lewej ani zakładki daty pod belką */
+@media (orientation: landscape) {
+  #panel { max-width: calc(100% - var(--lewo) - 60px - var(--prawo)); max-height: calc(100% - var(--dol) - 70px - var(--belka) - 24px); }
+}
+
+/* podpowiedź: w pionie pod rzędem małych kwadratów i dymkiem prędkości, na całą szerokość; w telefonie obróconym z lewej,
+   obok kwadratów i pod zakładką daty — prawą kolumnę zajmują panele narzędzi */
+#podpowiedz { top: calc(var(--belka) + 60px); }
+@media (orientation: landscape) {
+  #podpowiedz { left: calc(var(--lewo) + 52px); transform: none; top: calc(var(--belka) + 36px);
+    width: min(420px, calc(100% - var(--lewo) - 52px - 374px)); }
+}
+
+/* okna paska i karta budynku: pod belką (w pionie pod dymkiem prędkości — --gora-okien), nad tym, co leży na dole
+   (--dol-okien, okna-dol.ts) */
+#ludzie, #budzet, #karta, #kamienie { top: var(--gora-okien); border: 1px solid var(--kafel-brzeg); background: rgba(18, 22, 28, 0.94);
+  max-height: calc(100% - var(--gora-okien) - var(--dol-okien, 78px)); }
+#karta.u-dolu { top: auto; bottom: var(--dol-okien, 78px); max-height: calc(100% - var(--gora-okien) - 8px - var(--dol-okien, 78px)); }
+#karta.z-lewej, #karta.z-prawej { max-height: calc(100% - var(--gora-okien) - var(--dol-okien, 78px)); }
+:is(#bankrut, #kryzys) .okno { border: 1px solid var(--kafel-brzeg); background: rgba(18, 22, 28, 0.96); }
+/* panel pomiaru prawie nieprzezroczysty — na zrzutach autora z Honora (0.20.3) przez panel prześwitywała podpowiedź */
+#panel { border: 1px solid var(--kafel-brzeg); background: rgba(18, 22, 28, 0.96); }
+#ludzie h2, #budzet h2, #kamienie h2 { display: flex; align-items: center; gap: 8px; }
+#ludzie h2 .ik, #budzet h2 .ik { width: 20px; height: 20px; }
+#kamienie h2 .ik { width: 20px; height: 22px; }
+
+/* 0.26.2 (decyzja autora 22.12.2026): ramka gotowego skrzyżowania i ronda (hud-ramka.ts) — obwódka nie łapie dotyku (palec pod
+   nią przesuwa element), przyciski na rogach: pole dotyku 44 px, widoczne kółko 38 px; ptaszek wyszarzony, gdy się nie da */
+#ramka-elementu { position: fixed; z-index: 0; box-sizing: border-box; pointer-events: none; border: 2px dashed rgba(255, 255, 255, 0.9);
+  border-radius: 18px; background: rgba(255, 255, 255, 0.06); box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.35), inset 0 0 0 1px rgba(0, 0, 0, 0.35); }
+#ramka-elementu[hidden], .ramka-przycisk[hidden] { display: none; }
+.ramka-przycisk { position: fixed; z-index: 0; isolation: isolate; display: grid; place-items: center; width: 44px; height: 44px; padding: 0;
+  border: 0; border-radius: 50%; background: none; cursor: pointer; touch-action: none; }
+.ramka-przycisk::before { position: absolute; z-index: -1; inset: 3px; border-radius: 50%; background: var(--kolko); box-shadow: var(--kolko-ramka); content: ""; }
+.ramka-przycisk svg { width: 24px; height: 24px; }
+#ramka-obrot[aria-pressed="true"]::before { background: rgba(60, 48, 24, 0.9); box-shadow: inset 0 0 0 2px #e8c25a, 0 2px 6px rgba(0, 0, 0, 0.3); }
+#ramka-buduj.nie svg { opacity: 0.35; }

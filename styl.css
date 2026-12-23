@@ -1,0 +1,212 @@
+/* City Voxrama — wygląd ekranu: scena na całym ekranie, nad nią ekran wczytywania (znika, gdy mapę widać), panel pomiaru,
+   wnętrze paneli narzędzi i okien (położenie belki, przycisków, kompasu i pomiaru — od 0.20.4 w styl-hud.css). Ciemne tło jak noc nad makietą, ciepły akcent jak światło dioramy.
+   Menu, okna z pytaniem i kreator budynków — w styl-menu.css (wczytywany po tym pliku). */
+:root { --tlo: #141a20; --tekst: #f2ede4; --przygaszony: #a9b2bc; --akcent: #ffd278; }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: var(--tlo); color: var(--tekst);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; touch-action: none; }
+#start { position: fixed; z-index: 1; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 8px; padding: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right))
+  max(16px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left)); text-align: center;
+  background: radial-gradient(ellipse at 50% 40%, #22344a 0%, var(--tlo) 70%); transition: opacity 0.6s; }
+#start.schowany { opacity: 0; pointer-events: none; }
+#plotno { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+#plotno { touch-action: none; }
+/* napis pomiaru w rogu i panel nad nim — położenie w styl-hud.css (od 0.20.4 w prawym dolnym rogu) */
+#pomiar { margin: 0; border: 0; color: var(--tekst); font: inherit; text-align: left; font-variant-numeric: tabular-nums; cursor: pointer; }
+#pomiar:empty { display: none; }
+#panel { position: fixed; z-index: 1; margin: 0; padding: 10px 12px; border-radius: 10px; background: rgba(20, 26, 32, 0.85); color: var(--tekst); font-size: 12.5px;
+  line-height: 1.5; max-width: calc(100% - 16px); font-variant-numeric: tabular-nums; pointer-events: none; }
+#panel[hidden] { display: none; }
+#panel-tekst { white-space: pre-line; }
+/* panel nigdy nie wchodzi na górny pasek ani ponad ekran (po 0.20.1: z próbą cienia i 2000 kamienic sięgał ponad ekran i
+   pierwsze linie — klatki — znikały); co się nie mieści, przewija się palcem po tekście — tylko wtedy tekst nie przepuszcza
+   dotyku do mapy (klasa `przewijany` z panel-pomiaru.ts); przyciski prób zawsze widać na dole */
+#panel { display: flex; flex-direction: column; }
+#panel-tekst { flex: 0 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+#panel-przyciski { flex: 0 0 auto; }
+#panel.przewijany #panel-tekst { pointer-events: auto; touch-action: pan-y; }
+/* telefon w pionie: tekst ciaśniej, żeby zwykle mieścił się bez przewijania */
+@media (max-width: 560px) { #panel { font-size: 12px; line-height: 1.3; } }
+/* telefon obrócony (niski ekran): tekst z lewej, przyciski w kolumnie z prawej, na dole panelu — panel nie wchodzi pod
+   górny pasek (0.18.1: przy 800 × 360 sięgał pod pasek, a piąty przycisk próby zasłonił „1 km”) */
+@media (orientation: landscape) and (max-height: 560px) {
+  #panel { flex-direction: row; align-items: flex-end; gap: 12px; line-height: 1.25; padding: 8px 10px; font-size: 11px; }
+  #panel-tekst { flex: 1 1 0; min-width: 0; align-self: stretch; }
+  /* 0.26.1 (zdjęcie z Honora 800 × 360): kolumna przycisków najwyżej 64 % panelu — rzędy prób zawijają się, tekst ma miejsce;
+     wyższa niż panel przewija się palcem (wcześniej rosła w górę ponad panel, a tekst miał 60 px) */
+  #panel #panel-przyciski { flex: 0 1 auto; max-width: 64%; flex-direction: column; flex-wrap: nowrap; align-self: stretch; min-height: 0;
+    overflow-y: auto; overscroll-behavior: contain; pointer-events: auto; touch-action: pan-y; }
+  #mapy, #proba, #proba-miasta, #proba-wody, #proba-pory { margin-top: 2px; row-gap: 2px; }
+  #panel .podpis { min-width: 6.5em; }
+}
+/* wybór wielkości mapy próbnej (etap 4): panel przepuszcza dotyk do sceny, przyciski nie */
+#mapy { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin-top: 8px; color: var(--przygaszony); }
+/* przyciski panelu: wielkość mapy i próba liczenia — w jednym rzędzie, gdy się mieszczą (telefon obrócony jest niski) */
+#panel-przyciski { display: flex; flex-wrap: wrap; column-gap: 16px; }
+#proba, #proba-miasta, #proba-wody, #proba-pory { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin-top: 8px; color: var(--przygaszony); }
+#mapy button, #proba button, #proba-miasta button, #proba-wody button,
+#proba-pory button { pointer-events: auto; min-width: 52px; min-height: 40px; padding: 0 10px; border: 1px solid rgba(242, 237, 228, 0.3);
+  border-radius: 8px; background: rgba(242, 237, 228, 0.08); color: var(--tekst); font: inherit; cursor: pointer; }
+#mapy button[aria-pressed="true"], #proba button[aria-pressed="true"], #proba-miasta button[aria-pressed="true"],
+#proba-pory button[aria-pressed="true"] {
+  border-color: var(--akcent); background: rgba(255, 210, 120, 0.22); color: var(--akcent); font-weight: 600;
+}
+/* telefon w pionie: przyciski prób panelu pomiaru bliżej siebie (po regułach wyżej, żeby je nadpisać) */
+@media (max-width: 560px) { #mapy, #proba, #proba-miasta, #proba-wody, #proba-pory { margin-top: 6px; } }
+#igla { position: absolute; inset: 7px; display: block;
+  background: linear-gradient(to bottom, #ff6a4d 0 50%, var(--tekst) 50% 100%);
+  clip-path: polygon(50% 0, 64% 50%, 50% 100%, 36% 50%); }
+#logo { width: min(128px, 28vmin); height: min(128px, 28vmin); border-radius: 22%; box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45); }
+h1 { margin: 10px 0 0; font-size: clamp(26px, 8vmin, 40px); letter-spacing: 0.02em; }
+#podtytul { margin: 0; color: var(--akcent); font-weight: 600; font-size: clamp(15px, 4.2vmin, 19px); }
+#stan { margin: 14px 0 0; max-width: 32em; color: var(--przygaszony); font-size: 15px; line-height: 1.4; }
+#wersja { margin: 4px 0 0; color: var(--przygaszony); font-size: 13px; opacity: 0.8; }
+[hidden] { display: none !important; }
+
+/* drogi (etap 10): panel narzędzia — przycisk i położenie panelu w styl-hud.css (od 0.20.4 duże przyciski w lewym dolnym
+   rogu). Panel zasłania mapę (dotyk w panelu nie rysuje drogi pod nim). */
+#d-rodzaje, #wo-rodzaje { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
+#d-tryby, #s-pedzle, #w-tryby { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 6px; }
+#d-wielkosc { display: none; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 6px; }
+html[data-drogi="rondo"] #d-wielkosc, html[data-drogi="kwadrat"] #d-wielkosc { display: grid; }
+#drogi-panel button, #strefy-panel button, #woda-panel button, #prad-panel button, #wod-panel button, #smi-panel button, #zdr-panel button,
+#edu-panel button, .usl-panel button {
+  pointer-events: auto; min-height: 44px; padding: 4px 6px; border: 1px solid rgba(242, 237, 228, 0.3); border-radius: 10px;
+  background: rgba(242, 237, 228, 0.08); color: var(--tekst); font: inherit; font-size: 14px; line-height: 1.15; cursor: pointer; }
+#drogi-panel button small, #prad-panel button small, #wod-panel button small, #smi-panel button small,
+#zdr-panel button small, #edu-panel button small, .usl-panel button small { display: block; margin-top: 2px; color: var(--przygaszony); font-size: 11.5px; }
+#drogi-panel button[aria-pressed="true"], #strefy-panel button[aria-pressed="true"],
+#woda-panel button[aria-pressed="true"], #prad-panel button[aria-pressed="true"],
+#wod-panel button[aria-pressed="true"], #smi-panel button[aria-pressed="true"],
+#zdr-panel button[aria-pressed="true"], #edu-panel button[aria-pressed="true"],
+.usl-panel button[aria-pressed="true"] { border-color: var(--akcent); background: rgba(255, 210, 120, 0.22); color: var(--akcent); font-weight: 600; }
+#drogi-panel button[data-tryb="wyburz"][aria-pressed="true"], #s-zdejmij[aria-pressed="true"],
+#woda-panel [data-tryb="osusz"][aria-pressed="true"], #prad-panel [data-tryb="wyburz"][aria-pressed="true"],
+#wod-panel [data-tryb="wyburz"][aria-pressed="true"], #smi-panel [data-tryb="wyburz"][aria-pressed="true"],
+#zdr-panel [data-tryb="wyburz"][aria-pressed="true"], #edu-panel [data-tryb="wyburz"][aria-pressed="true"],
+.usl-panel [data-tryb="wyburz"][aria-pressed="true"] { border-color: #ff8a70; background: rgba(255, 110, 80, 0.22); color: #ffb3a1; }
+#d-info, #s-info, #w-info, #e-info, #wo-info, #sm-info, #zd-info, #ed-info, .usl-info { margin: 6px 2px 0; min-height: 2.6em; color: var(--tekst); font-size: 13px; line-height: 1.3; }
+#d-info.zle, #e-info.zle, #wo-info.zle, #wo-stan.zle, #sm-info.zle, #sm-stan.zle, #zd-info.zle, #zd-stan.zle, #ed-info.zle,
+#ed-stan.zle, .usl-panel p.zle { color: #ffb3a1; }
+/* strefy (etap 11): ten sam panel; przy nazwie strefy kwadracik w jej barwie na mapie */
+#s-rodzaje { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
+#s-ramka { position: fixed; z-index: 1; pointer-events: none; border: 2px dashed #fff; border-radius: 2px; background: rgba(255, 255, 255, 0.12); }
+#s-ramka[hidden] { display: none; }
+#s-rodzaje button { display: flex; align-items: center; gap: 6px; text-align: left; }
+#s-rodzaje i { flex: none; width: 16px; height: 16px; border-radius: 4px; border: 1px solid rgba(0, 0, 0, 0.4); }
+/* prąd (etap 19): ten sam panel; linia i wyburzanie w jednym rzędzie */
+#wo-tryby { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; margin-top: 6px; }
+/* 0.25.1: sześć elektrowni po dwie w rzędzie, Linia i Wyburz w wąskiej kolumnie z prawej — trzy rzędy jak w 0.23.1 */
+#e-przyciski { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)) auto; gap: 6px; }
+#e-rodzaje, #e-tryby { display: contents; }
+#e-rodzaje button { grid-column: span 1; padding-inline: 4px; }
+#e-tryby button { grid-column: 3; }
+#e-tryby [data-tryb="linia"] { grid-row: 1; }
+#e-tryby [data-tryb="wyburz"] { grid-row: 2; }
+#e-przyciski .propozycja { grid-column: 1 / 3; grid-row: 1 / span 3; align-content: start; }
+#wo-tryby { grid-template-columns: repeat(4, 1fr); }
+#wo-rzeka { margin: 0 2px 4px; color: #ffcf8a; font-size: 12px; line-height: 1.3; }
+/* 0.24.1: propozycja podłączenia obiektu na brzegu (brzeg-propozycja.ts) — w miejscu przycisków obiektów, panel nie rośnie */
+.propozycja { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; grid-column: 1 / -1; }
+.propozycja p { grid-column: 1 / -1; margin: 0 2px; color: var(--tekst); font-size: 13px; line-height: 1.3; }
+#wod-panel .propozycja [data-propozycja="tak"], #prad-panel .propozycja [data-propozycja="tak"] { border-color: var(--akcent); color: var(--akcent); font-weight: 600; }
+/* 0.20.5: bilans prądu na górze panelu (prad-bilans.ts) */
+#e-bilans { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 2px 8px; margin: 0 2px 6px; font-size: 13px; }
+#e-liczby { grid-column: 1; grid-row: 1; margin: 0; white-space: nowrap; }
+#e-liczby span + span { margin-left: 10px; }
+#e-bilans b { color: var(--akcent); font-weight: 600; }
+#prad-panel #e-jak { grid-column: 2; grid-row: 1 / 3; width: 64px; min-height: 40px; padding: 2px 6px; font-size: 12px; line-height: 1.15; white-space: normal; }
+#e-pasek { grid-column: 1 / -1; grid-row: 3; height: 4px; margin-top: 2px; overflow: hidden; border-radius: 3px; background: rgba(255, 255, 255, 0.14); }
+#e-zuzycie { display: block; width: 0; height: 100%; border-radius: 3px; background: #7fd38a; }
+#e-pasek.brak #e-zuzycie { background: #ff6a5a; }
+#e-stan { grid-column: 1; grid-row: 2; margin: 0; color: var(--tekst); font-size: 12px; line-height: 1.3; }
+#e-stan.zle { color: #ffb3a1; }
+#e-wyjasnienie { margin: 0 0 6px; padding: 6px 8px 6px 24px; border-radius: 8px; background: rgba(255, 255, 255, 0.06); font-size: 12px; line-height: 1.35; }
+#e-wyjasnienie li + li { margin-top: 3px; }
+/* śmieci (etap 21): bilans i stan jak w panelu wody, Wysypisko, Spalarnia i Wyburz w jednym rzędzie */
+#sm-przyciski, #zd-przyciski, #ed-przyciski { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+/* straż i policja (etap 24): wspólny panel usluga-narzedzie.ts — dwa albo cztery przyciski po równo w dwóch kolumnach,
+   w telefonie obróconym jeden rząd */
+.usl-przyciski { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
+/* etap 25, Zieleń: cztery parki po dwa w rzędzie, pod nimi Drzewa, Aleja i Usuń w jednym */
+#zie-panel .usl-przyciski { grid-template-columns: repeat(6, 1fr); }
+#zie-panel .usl-przyciski button { grid-column: span 2; padding-inline: 4px; }
+#zie-panel .usl-przyciski button:nth-child(-n + 4) { grid-column: span 3; }
+#wo-liczby, #wo-stan, #sm-liczby, #sm-stan, #zd-liczby, #zd-stan, #ed-liczby, #ed-stan, .usl-liczby, .usl-stan { margin: 0 2px 4px; font-size: 12px; line-height: 1.3; }
+/* pędzel wody (etap 27a, próba z panelu pomiaru): ten sam panel */
+#w-tryby { margin-top: 0; }
+/* niski ekran (telefon obrócony): wąska kolumna z prawej, lewa część mapy wolna do rysowania */
+@media (orientation: landscape) and (max-height: 560px) {
+  /* panele 350 px (styl-hud.css; prośba autora 16.12.2026: panel Strefy bez przewijania): nazwy stref w jednym wierszu */
+  #d-rodzaje, #d-tryby, #d-wielkosc, #s-rodzaje, #s-pedzle, #w-tryby, #e-przyciski, #wo-rodzaje, #wo-tryby, #sm-przyciski, #zd-przyciski,
+  #ed-przyciski, .usl-przyciski { gap: 4px; }
+  #d-tryby, #s-pedzle, #wo-tryby, #d-wielkosc { margin-top: 4px; }
+  #drogi-panel button, #strefy-panel button, #woda-panel button, #prad-panel button, #wod-panel button, #smi-panel button, #zdr-panel button,
+  #edu-panel button, .usl-panel button { font-size: 13px; }
+  #drogi-panel button small, #prad-panel button small, #wod-panel button small, #smi-panel button small, #zdr-panel button small,
+  #edu-panel button small, .usl-panel button small { font-size: 11px; }
+  #d-info, #s-info, #w-info, #e-info, #wo-info, #sm-info, #zd-info, #ed-info, .usl-info { margin-top: 4px; font-size: 12px; }
+  /* 0.20.3: Zdejmij, Kwartał, Prostokąt i dwa pędzle w jednym rzędzie — panel Strefy dalej bez przewijania */
+  #s-pedzle { grid-template-columns: repeat(5, 1fr); }
+  #s-pedzle button { padding: 2px; font-size: 12px; line-height: 1.15; }
+}
+
+/* nakładki (etap 18): panel w miejscu paneli narzędzi (jedno naraz; przycisk i położenie — styl-hud.css) — wybór nakładki,
+   legenda (pasek barw z napisami na końcach) i zdanie, co widać i z którego dnia */
+#n-wybor { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+#n-wybor button { min-height: 44px; padding: 4px 2px; border: 1px solid rgba(242, 237, 228, 0.3); border-radius: 10px; background: rgba(242, 237, 228, 0.08);
+  color: var(--tekst); font: inherit; font-size: 13px; line-height: 1.15; cursor: pointer; }
+#n-wybor button[aria-pressed="true"] { border-color: var(--akcent); background: rgba(255, 210, 120, 0.22); color: var(--akcent); font-weight: 600; }
+#n-legenda { margin: 8px 2px 0; }
+#n-barwy { height: 12px; border-radius: 4px; }
+#n-napisy { display: flex; justify-content: space-between; margin-top: 3px; color: var(--przygaszony); font-size: 12px; }
+#n-znaki { display: flex; align-items: center; gap: 6px; margin: 4px 0 0; color: var(--tekst); font-size: 12px; }
+#n-znak { width: 14px; height: 10px; border-radius: 2px; }
+#n-info { margin: 6px 2px 0; min-height: 2.6em; color: var(--tekst); font-size: 13px; line-height: 1.3; }
+/* w niskim poziomym ekranie mieszczą się trzy rzędy bez przewijania: 0.24.0 — siódma nakładka i trzy kolumny, 0.28.0 —
+   jedenasta i cztery kolumny (miejsce na dwanaście); w pionie od 0.28.0 trzy kolumny — panel niższy niż z dziewięcioma */
+@media (orientation: landscape) and (max-height: 560px) {
+  #n-wybor { grid-template-columns: repeat(4, 1fr); gap: 4px; }
+  #n-wybor button { font-size: 12px; }
+  /* objaśnienie bursztynowych obiektów obok paska barw, nie w osobnym rzędzie — z nim panel by się przewijał */
+  #n-legenda { display: grid; grid-template-columns: 1fr auto; column-gap: 10px; align-items: center; margin-top: 6px; }
+  #n-barwy, #n-napisy { grid-column: 1; }
+  #n-znaki { grid-column: 2; grid-row: 1 / span 2; max-width: 130px; margin: 0; }
+  #n-info { margin-top: 4px; font-size: 12px; }
+}
+
+/* górny pasek gry (etap 6) — od 0.20.4 belka w styl-hud.css; tu barwy stref (okno „Mieszkańcy”, podpowiedź) */
+.str0 { background: #73d959; } .str1 { background: #66adfa; } .str2 { background: #f7cc40; }
+/* podpowiedź w grze (podpowiedz-okno.ts): pod belką (wysokość — styl-hud.css), w miejscu okien paska, ale pod nimi (z-index 0) */
+#podpowiedz { position: fixed; z-index: 0; left: 50%; transform: translateX(-50%);
+  width: min(420px, calc(100% - 16px)); display: flex; align-items: flex-start; gap: 4px; padding: 4px 0 4px 12px; border-radius: 12px;
+  border: 1px solid rgba(255, 210, 120, 0.5); background: rgba(20, 26, 32, 0.88); color: var(--tekst); font-size: 13px; line-height: 1.35;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35); }
+#podpowiedz p { flex: 1; min-width: 0; margin: 6px 0; }
+#podpowiedz b { color: var(--akcent); font-weight: 600; }
+#pp-strefy { white-space: nowrap; }
+#pp-strefy i { display: inline-block; width: 10px; height: 10px; margin-right: 4px; border-radius: 3px; vertical-align: -1px; }
+#pp-zamknij { flex: none; width: 44px; height: 44px; border: 0; background: transparent; color: var(--tekst); font: inherit; font-size: 22px; }
+/* okna paska: wysokość i dół w styl-hud.css (pod belką, nad --dol-okien z okna-dol.ts) */
+#ludzie, #budzet, #karta, #kamienie { position: fixed; z-index: 1; left: 50%; transform: translateX(-50%); width: min(420px, calc(100% - 16px));
+  overflow-y: auto; overscroll-behavior: contain; padding: 8px 14px 12px;
+  border-radius: 12px; background: rgba(20, 26, 32, 0.92); color: var(--tekst); font-size: 13.5px; line-height: 1.4;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45); }
+#ludzie .naglowek, #budzet .naglowek, #karta .naglowek, #kamienie .naglowek { display: flex; align-items: center; justify-content: space-between; }
+#ludzie h2, #budzet h2, #karta h2, #kamienie h2 { margin: 0; font-size: 17px; }
+#ludzie h3, #budzet h3 { margin: 2px 0 4px; color: var(--przygaszony); font-size: 12px; font-weight: 600; }
+#ludzie-zamknij, #budzet-zamknij, #karta-zamknij, #kamienie-zamknij { width: 44px; height: 44px; margin-right: -10px; border: 0; background: transparent; color: var(--tekst); font: inherit;
+  font-size: 26px; line-height: 1; cursor: pointer; }
+.popyt-w { display: grid; grid-template-columns: 92px 1fr 28px; align-items: center; gap: 8px; margin: 3px 0; }
+.popyt-w .pas { height: 10px; border-radius: 5px; background: rgba(242, 237, 228, 0.12); overflow: hidden; }
+.popyt-w .pas i { display: block; width: 0; height: 100%; }
+.popyt-w b { text-align: right; font-variant-numeric: tabular-nums; }
+#ludzie dl, #karta dl { display: grid; grid-template-columns: auto 1fr; gap: 4px 10px; margin: 10px 0 0; }
+#ludzie dt, #karta dt { color: var(--przygaszony); }
+#ludzie dd, #karta dd { margin: 0; font-variant-numeric: tabular-nums; }
+/* wąski ekran: wiersze okna „Mieszkańcy” w jednej kolumnie */
+@media (max-width: 560px) {
+  #ludzie dl { grid-template-columns: 1fr; gap: 0; }
+  #ludzie dd { margin-bottom: 6px; }
+}

@@ -1,0 +1,261 @@
+/* City Voxrama — wygląd menu, okien z pytaniem, kreatora budynków (etap 5, 7 i 9) i okna „Budżet” (etap 15). Drugi plik
+   stylów (po styl.css — tam kolory, scena, pasek i narzędzia gry); podzielone przy etapie 13, gdy styl.css przekroczył limit
+   znaków (zasada 09). */
+/* menu (etap 5): ekrany na całej stronie, przewijane palcem w pionie (niskie ekrany i telefon obrócony) */
+#menu { position: fixed; inset: 0; z-index: 2; background: radial-gradient(ellipse at 50% 30%, #22344a 0%, var(--tlo) 72%); }
+#menu .ekran { position: absolute; inset: 0; overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y;
+  display: flex; flex-direction: column; align-items: center; gap: 10px;
+  padding: max(20px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right))
+  max(20px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left)); }
+#menu .ekran > * { width: 100%; max-width: 460px; flex-shrink: 0; }
+#m-glowne { justify-content: safe center; text-align: center; }
+#m-glowne .logo { width: min(112px, 24vmin); height: min(112px, 24vmin); max-width: none; border-radius: 22%;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45); }
+#menu h1 { margin: 4px 0 0; }
+#menu h2 { margin: 4px 0 4px; font-size: 24px; }
+#menu .podtytul { margin: 0 0 8px; color: var(--akcent); font-weight: 600; font-size: clamp(15px, 4.2vmin, 19px); }
+#menu .przyciski { display: flex; flex-direction: column; gap: 10px; }
+#menu button { min-height: 48px; padding: 8px 16px; border: 1px solid rgba(242, 237, 228, 0.28); border-radius: 12px;
+  background: rgba(242, 237, 228, 0.08); color: var(--tekst); font: inherit; font-size: 17px; cursor: pointer; }
+#menu button:active { background: rgba(242, 237, 228, 0.18); }
+#menu button.glowny { border-color: var(--akcent); background: rgba(255, 210, 120, 0.22); color: var(--akcent); font-weight: 600; }
+#menu button small { display: block; margin-top: 2px; font-size: 13px; font-weight: 400; color: var(--przygaszony);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#menu button small:empty { display: none; }
+#menu #wersja { margin-top: 6px; }
+#menu #m-wyjdz { margin-top: 14px; border-color: rgba(232, 120, 100, 0.55); color: #f0b4a8; }
+#koniec { position: fixed; inset: 0; z-index: 50; display: flex; align-items: center; justify-content: center; padding: 24px;
+  background: #141a20; color: var(--tekst); text-align: center; font-size: 19px; }
+#koniec[hidden] { display: none; }
+#koniec small { display: block; margin-top: 8px; color: var(--przygaszony); font-size: 14px; }
+#menu label, #menu .etykieta { margin: 6px 0 0; color: var(--przygaszony); font-size: 14px; }
+#n-nazwa, #b-nazwa { min-height: 48px; padding: 8px 12px; border: 1px solid rgba(242, 237, 228, 0.35); border-radius: 12px;
+  background: rgba(0, 0, 0, 0.25); color: var(--tekst); font: inherit; font-size: 17px; user-select: text; -webkit-user-select: text;
+  touch-action: manipulation; }
+#n-nazwa:focus, #b-nazwa:focus { outline: 2px solid var(--akcent); outline-offset: 1px; }
+#n-mapy { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+#n-mapy button { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 8px; font-size: 15px; }
+#n-mapy canvas { width: 100%; max-width: 160px; aspect-ratio: 1; border-radius: 8px; background: #1d2a36; image-rendering: pixelated;
+  opacity: 0.35; transition: opacity 0.3s; }
+#n-mapy button.gotowy canvas { opacity: 1; }
+#n-mapy button[aria-checked="true"] { border: 2px solid var(--akcent); background: rgba(255, 210, 120, 0.18); color: var(--akcent);
+  font-weight: 600; }
+@media (orientation: landscape) and (min-width: 640px) { #n-mapy { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  #menu .ekran > * { max-width: 720px; } #m-glowne > * { max-width: 460px; } }
+#menu .opis { margin: 0; color: var(--przygaszony); font-size: 14px; line-height: 1.45; }
+#menu .dol { display: flex; gap: 10px; margin-top: 6px; }
+#menu .dol button { flex: 1; }
+#lista, #b-lista { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 10px; }
+#lista li, #b-lista li { padding: 12px; border-radius: 12px; background: rgba(242, 237, 228, 0.06); border: 1px solid rgba(242, 237, 228, 0.14); }
+#lista .opis-miasta strong, #b-lista .opis-miasta strong { display: block; font-size: 18px; overflow-wrap: anywhere; }
+#lista .opis-miasta small, #b-lista .opis-miasta small { display: block; margin-top: 2px; color: var(--przygaszony); font-size: 13.5px; }
+#lista .akcje, #b-lista .akcje { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+#lista .akcje button, #b-lista .akcje button { flex: 1 1 auto; min-height: 44px; padding: 6px 12px; font-size: 15px; }
+#lista-pusta, #b-pusta { margin: 8px 0; color: var(--przygaszony); text-align: center; }
+#menu button.usun, #pytanie button.niebezpieczny { border-color: rgba(255, 120, 100, 0.6); color: #ffb4a6; }
+
+/* okno z pytaniem (usuwanie miasta) i krótka wiadomość na dole */
+#pytanie { position: fixed; inset: 0; z-index: 3; display: flex; align-items: center; justify-content: center; padding: 16px;
+  background: rgba(0, 0, 0, 0.55); }
+#pytanie .okno { width: 100%; max-width: 400px; padding: 18px; border-radius: 14px; background: #1f2934;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.5); }
+#pytanie p { margin: 0 0 14px; font-size: 16px; line-height: 1.45; overflow-wrap: anywhere; }
+#pytanie .dol { display: flex; gap: 10px; }
+#pytanie button { flex: 1; min-height: 48px; border: 1px solid rgba(242, 237, 228, 0.28); border-radius: 12px;
+  background: rgba(242, 237, 228, 0.08); color: var(--tekst); font: inherit; font-size: 16px; cursor: pointer; }
+/* okno „Do biblioteki” (etap 9): strefa i poziom albo usługa dla własnego budynku */
+#b-miejsce { position: fixed; inset: 0; z-index: 3; display: flex; align-items: center; justify-content: center; padding: 12px;
+  background: rgba(0, 0, 0, 0.55); }
+#b-miejsce .okno { width: 100%; max-width: 440px; max-height: 100%; overflow-y: auto; padding: 16px; border-radius: 14px; background: #1f2934;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.5); }
+#b-miejsce p { margin: 0 0 12px; font-size: 16px; line-height: 1.4; overflow-wrap: anywhere; }
+#b-miejsce .wybor { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+#b-miejsce .wybor[hidden] { display: none; }
+#b-miejsce .wybor button { flex: 1 1 auto; min-height: 44px; padding: 6px 10px; font-size: 14.5px; }
+#b-miejsce .wybor button[aria-checked="true"] { border-color: var(--akcent); background: rgba(255, 210, 120, 0.22); color: var(--akcent); }
+#b-miejsce button.glowny { border-color: var(--akcent); background: rgba(255, 210, 120, 0.22); color: var(--akcent); font-weight: 600; }
+#b-miejsce .dol { display: flex; gap: 8px; }
+#b-miejsce .dol button { flex: 1; min-height: 48px; font-size: 15px; }
+#b-miejsce button { border: 1px solid rgba(242, 237, 228, 0.28); border-radius: 12px; background: rgba(242, 237, 228, 0.08);
+  color: var(--tekst); font: inherit; cursor: pointer; }
+#b-miejsce button[hidden] { display: none; }
+#b-miejsce button.niebezpieczny { border-color: rgba(255, 120, 100, 0.6); color: #ffb4a6; }
+#komunikat { position: fixed; z-index: 4; left: 50%; bottom: max(16px, env(safe-area-inset-bottom)); transform: translateX(-50%); margin: 0;
+  width: max-content; max-width: calc(100% - 32px); padding: 10px 14px; border-radius: 10px; background: rgba(20, 26, 32, 0.94);
+  border: 1px solid rgba(242, 237, 228, 0.2); color: var(--tekst); font-size: 14.5px; line-height: 1.4; text-align: center;
+  pointer-events: none; overflow-wrap: anywhere; }
+
+/* kreator budynków (etap 7): menu — wybór działki, druga część ekranu „Moje budynki” */
+#b-rozmiary { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+#b-rozmiary button { padding: 8px 4px; font-size: 15px; }
+#b-rozmiary button[aria-checked="true"] { border: 2px solid var(--akcent); background: rgba(255, 210, 120, 0.18); color: var(--akcent);
+  font-weight: 600; }
+#menu h2.drugi { margin-top: 18px; }
+
+/* ekran kreatora: pole gestów pod spodem, pasek u góry, panel narzędzi na dole (pion) albo z prawej (poziom) */
+#kreator { position: fixed; inset: 0; z-index: 1; display: flex; flex-direction: column; pointer-events: none; }
+#k-pole { position: absolute; inset: 0; pointer-events: auto; touch-action: none; }
+#kreator button { font: inherit; color: var(--tekst); cursor: pointer; border: 1px solid rgba(242, 237, 228, 0.25);
+  background: rgba(20, 26, 32, 0.72); border-radius: 10px; min-height: 44px; }
+#kreator button[aria-pressed="true"] { border-color: var(--akcent); background: rgba(70, 56, 30, 0.9); color: var(--akcent); font-weight: 600; }
+#kreator button:disabled { opacity: 0.4; cursor: default; }
+#k-gora { position: relative; display: flex; align-items: center; gap: 6px; padding: max(10px, env(safe-area-inset-top))
+  max(10px, env(safe-area-inset-right)) 0 max(10px, env(safe-area-inset-left)); pointer-events: none; }
+#k-gora > * { pointer-events: auto; }
+#k-wyjdz { position: relative; flex: none; width: 44px; height: 44px; padding: 0; }
+#k-wyjdz span, #k-wyjdz span::before, #k-wyjdz span::after { position: absolute; left: 11px; width: 20px; height: 2px;
+  border-radius: 1px; background: var(--tekst); content: ""; }
+#k-wyjdz span { top: 20px; }
+#k-wyjdz span::before { left: 0; top: -6px; }
+#k-wyjdz span::after { left: 0; top: 6px; }
+#k-tytul { flex: 1; min-width: 0; margin: 0; padding: 4px 10px; border-radius: 10px; background: rgba(20, 26, 32, 0.72); line-height: 1.2;
+  pointer-events: none !important; }
+#k-tytul strong, #k-tytul small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#k-tytul strong { font-size: 15px; }
+#k-tytul small { color: var(--przygaszony); font-size: 11.5px; font-variant-numeric: tabular-nums; }
+#k-cofnij, #k-ponow { flex: none; width: 48px; font-size: 22px !important; padding: 0; }
+#k-monolit { flex: none; width: 58px; padding: 0 2px; font-size: 12.5px; line-height: 1.1; }
+#k-panel { position: relative; margin-top: auto; display: flex; flex-direction: column; gap: 6px; pointer-events: auto;
+  padding: 8px max(8px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
+  background: rgba(20, 26, 32, 0.82); border-top: 1px solid rgba(242, 237, 228, 0.12); }
+#k-narzedzia, #k-rozmiary, #k-pietra { display: flex; gap: 4px; }
+#k-narzedzia button { flex: 1 1 0; min-width: 0; padding: 0 2px; font-size: 14px; }
+#k-rzad { display: flex; flex-wrap: wrap; gap: 6px; justify-content: space-between; }
+#k-rozmiary { flex: 1 1 auto; }
+#k-rozmiary button { flex: 1 1 0; min-width: 40px; padding: 0 6px; font-size: 14px; }
+#k-pietra { flex: none; align-items: center; }
+#k-pietra button { width: 44px; padding: 0; font-size: 14px; }
+#k-pietro { min-width: 72px; text-align: center; font-size: 13.5px; font-variant-numeric: tabular-nums; }
+#k-grupy { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; }
+#k-grupy button { min-width: 0; min-height: 40px; height: 40px; padding: 0 2px; font-size: 12.5px; overflow: hidden; text-overflow: ellipsis;
+  white-space: nowrap; }
+#k-material { margin: 0; color: var(--przygaszony); font-size: 12.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#k-materialy { display: flex; gap: 6px; align-items: center; overflow-x: auto; overscroll-behavior: contain; touch-action: pan-x;
+  padding-bottom: 2px; scrollbar-width: thin; }
+#k-materialy .grupa { flex: none; writing-mode: vertical-rl; transform: rotate(180deg); color: var(--przygaszony); font-size: 10px;
+  max-height: 44px; overflow: hidden; }
+#k-materialy button { flex: none; width: 40px; height: 40px; min-height: 40px; padding: 0; border-radius: 8px;
+  background: var(--kolor); border: 2px solid rgba(0, 0, 0, 0.35); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.2); }
+#k-materialy button[aria-pressed="true"] { border: 3px solid var(--akcent); background: var(--kolor);
+  box-shadow: 0 0 0 2px rgba(20, 26, 32, 0.9), inset 0 0 0 1px rgba(0, 0, 0, 0.4); }
+/* telefon obrócony (niski ekran): panel z prawej; zakładki grup i materiały w jednym pasku przewijanym w bok — cały panel mieści się bez przewijania */
+@media (orientation: landscape) and (max-height: 560px) {
+  #kreator { flex-direction: row; flex-wrap: wrap; align-content: flex-start; }
+  #k-gora { width: calc(100% - 300px); }
+  #k-panel { position: absolute; top: 0; right: 0; bottom: 0; width: 300px; margin: 0; overflow-y: auto; touch-action: pan-y;
+    padding-top: max(8px, env(safe-area-inset-top)); border-top: 0; border-left: 1px solid rgba(242, 237, 228, 0.12); }
+}
+/* budżet (etap 15): wygląd okna jak „Mieszkańcy” (styl.css); zakładki jak prędkość czasu; ostrzeżenie i bankructwo
+   w kolorze „krytycznym” zawsze ze znakiem ⚠ i napisem; kolory serii wykresów sprawdzone na tle okna (budzet-wykres.ts) */
+#p-uwaga { color: #f0716f; font-size: 16px; font-weight: 700; }
+/* 0.27.2: okno zarządu komisarycznego (kryzys-okno.ts) jak okno bankructwa; wyjście z kryzysu w barwie akcentu; ręczna upadłość
+   w Budżecie; „⚠ kryzys” w „Moich miastach” bursztynowe */
+#kryzys h2.wygrana { color: var(--akcent); }
+#kryzys h2.wygrana::before { content: "★ "; }
+.bz-upadlosc { width: 100%; min-height: 40px; margin: 6px 0 0; border: 1px solid rgba(240, 113, 111, 0.6); border-radius: 10px;
+  background: transparent; color: #f0716f; font: inherit; font-size: 13px; cursor: pointer; }
+.opis-miasta .kryzys { color: var(--akcent); }
+#bz-ostrzezenie { margin: 6px 0 0; padding: 7px 10px; border-left: 3px solid #dc3c3d; border-radius: 6px; background: rgba(220, 60, 61, 0.16);
+  font-size: 13px; }
+#bz-zakladki { display: grid; grid-template-columns: repeat(5, 1fr); gap: 2px; margin: 8px 0; padding: 2px; border-radius: 12px;
+  background: rgba(242, 237, 228, 0.08); }
+#bz-zakladki button { min-width: 0; height: 40px; padding: 0 4px; border: 0; border-radius: 10px; background: transparent; color: var(--tekst);
+  font: inherit; font-size: 13px; cursor: pointer; }
+#bz-zakladki button[aria-selected="true"] { background: rgba(255, 210, 120, 0.25); color: var(--akcent); font-weight: 600;
+  box-shadow: inset 0 0 0 1px var(--akcent); }
+.bz-rada { margin: 4px 0 8px; color: var(--przygaszony); font-size: 12px; line-height: 1.35; }
+.bz-stawka { display: grid; grid-template-columns: 1fr 44px 46px 44px; align-items: center; gap: 4px; padding: 4px 0;
+  border-bottom: 1px solid rgba(242, 237, 228, 0.08); }
+.bz-nazwa { display: flex; flex-wrap: wrap; align-items: center; gap: 0 6px; min-width: 0; }
+.bz-nazwa i { width: 10px; height: 10px; border-radius: 3px; }
+.bz-nazwa small { flex-basis: 100%; padding-left: 16px; color: var(--przygaszony); font-size: 12px; font-variant-numeric: tabular-nums; }
+.bz-stawka button, .bz-k-przyciski button { min-height: 40px; border: 1px solid rgba(242, 237, 228, 0.28); border-radius: 10px;
+  background: rgba(242, 237, 228, 0.08); color: var(--tekst); font: inherit; cursor: pointer; }
+.bz-stawka button { width: 44px; padding: 0; font-size: 20px; }
+.bz-stawka button:disabled, .bz-k-przyciski button:disabled { opacity: 0.35; cursor: default; }
+.bz-stawka b { text-align: center; font-size: 16px; font-variant-numeric: tabular-nums; }
+.bz-suma { display: grid; grid-template-columns: 1fr auto; gap: 3px 10px; margin: 10px 0 0; }
+.bz-suma dt { color: var(--przygaszony); }
+.bz-suma dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
+.bz-tabela { width: 100%; border-collapse: collapse; font-size: 13px; }
+.bz-tabela th, .bz-tabela td { padding: 4px 2px; font-variant-numeric: tabular-nums; }
+.bz-tabela td, .bz-tabela thead th { text-align: right; white-space: nowrap; }
+.bz-tabela thead th { color: var(--przygaszony); font-size: 12px; font-weight: 600; vertical-align: bottom; }
+.bz-tabela thead th:first-child, .bz-tabela tbody th { text-align: left; }
+.bz-tabela tbody th { color: var(--przygaszony); font-weight: 400; }
+.bz-tabela thead small { display: block; font-weight: 400; }
+.bz-tabela tr.razem th, .bz-tabela tr.razem td { border-top: 1px solid rgba(242, 237, 228, 0.18); color: var(--tekst); font-weight: 600; }
+#bz-miesiac h3 { margin-top: 12px; }
+.bz-kredyt { margin: 6px 0; padding: 10px; border-radius: 10px; background: rgba(242, 237, 228, 0.06); }
+.bz-k-tytul { margin: 0; }
+.bz-k-tytul b { font-size: 16px; }
+.bz-k-opis { margin: 4px 0 8px; color: var(--przygaszony); font-size: 12.5px; }
+.bz-k-przyciski { display: flex; gap: 8px; }
+.bz-k-przyciski button { flex: 1; padding: 6px 10px; }
+.bz-k-przyciski button.glowny { flex: 2; border-color: var(--akcent); background: rgba(255, 210, 120, 0.22); color: var(--akcent); font-weight: 600; }
+.w-opis { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 8px; margin: 10px 0 2px; font-size: 12.5px; }
+.w-opis span { color: var(--przygaszony); white-space: nowrap; }
+.w-opis b { margin-left: auto; font-weight: 600; text-align: right; }
+.w-legenda { margin: 0 0 2px; color: var(--przygaszony); font-size: 12px; }
+.w-legenda i { display: inline-block; width: 10px; height: 10px; margin: 0 4px 0 0; border-radius: 2px; vertical-align: -1px; }
+.w-legenda .kl1 { background: #338ced; } .w-legenda .kl2 { margin-left: 8px; background: #e76624; }
+.w-legenda span { display: block; font-size: 11px; }
+#bz-wykresy canvas { display: block; width: 100%; height: 132px; touch-action: pan-y; border-radius: 6px; }
+#bz-wykresy canvas:focus-visible { outline: 2px solid var(--akcent); outline-offset: 2px; }
+:is(#bankrut, #kryzys) { position: fixed; inset: 0; z-index: 3; display: flex; align-items: center; justify-content: center; padding: 16px;
+  background: rgba(0, 0, 0, 0.55); }
+:is(#bankrut, #kryzys) .okno { width: min(380px, 100%); padding: 18px; border-radius: 14px; background: #1b232b; text-align: center;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.5); max-height: 100%; overflow-y: auto; }
+/* 0.27.2: w poziomie okno szersze i przyciski obok siebie — długi tekst kryzysu mieści się w 360 px wysokości */
+@media (orientation: landscape) and (max-height: 560px) { :is(#bankrut, #kryzys) .okno { width: min(640px, 100%); }
+  :is(#bankrut, #kryzys) .przyciski { flex-direction: row; } :is(#bankrut, #kryzys) .przyciski button { flex: 1; } }
+:is(#bankrut, #kryzys) h2 { margin: 0 0 8px; font-size: 20px; color: #f0716f; }
+:is(#bankrut, #kryzys) h2::before { content: "⚠ "; }
+:is(#bankrut, #kryzys) p { margin: 0; line-height: 1.45; }
+:is(#bankrut, #kryzys) .przyciski { display: flex; flex-direction: column; gap: 10px; margin-top: 16px; }
+:is(#bankrut, #kryzys) button { min-height: 48px; border: 1px solid rgba(242, 237, 228, 0.28); border-radius: 12px; background: rgba(242, 237, 228, 0.08);
+  color: var(--tekst); font: inherit; font-size: 17px; cursor: pointer; }
+:is(#bankrut, #kryzys) button.glowny { border-color: var(--akcent); background: rgba(255, 210, 120, 0.22); color: var(--akcent); font-weight: 600; }
+/* karta budynku (etap 16, karta-okno.ts): wspólny wygląd z oknem „Mieszkańcy” (styl.css); staje po drugiej stronie ekranu niż
+   dotknięty budynek — u dołu nad przyciskami albo, na obróconym ekranie, z boku; dwie kolumny także na wąskim ekranie */
+#karta.z-lewej, #karta.z-prawej { transform: none; width: min(400px, calc(50% - 16px)); } /* wysokość i „u dołu” — styl-hud.css */
+#karta.z-lewej { left: max(8px, env(safe-area-inset-left)); }
+#karta.z-prawej { left: auto; right: max(8px, env(safe-area-inset-right)); }
+#karta dl { gap: 3px 10px; }
+/* 0.27.1: przycisk uśpienia pod wierszami karty obiektu usługi (karta-okno.ts) */
+#karta-akcja { display: block; width: 100%; min-height: 44px; margin-top: 10px; padding: 6px 12px; border: 1px solid rgba(242, 237, 228, 0.28);
+  border-radius: 12px; background: rgba(242, 237, 228, 0.08); color: var(--tekst); font: inherit; font-size: 15px; }
+#karta-akcja:active { background: rgba(242, 237, 228, 0.18); }
+#karta-akcja[hidden] { display: none; }
+/* kamienie milowe (etap 17): pasek postępu (od 0.20.4 w odznace na belce — styl-hud.css), przycisk w oknie „Mieszkańcy”, lista kamieni z postępem,
+   powitanie nowego kamienia; zamknięte rodzaje dróg i stref — przygaszone, z progiem mieszkańców */
+#ludzie-kamien { width: 100%; min-height: 44px; margin-top: 10px; padding: 6px 10px; border: 1px solid rgba(255, 210, 120, 0.45); border-radius: 10px;
+  background: rgba(255, 210, 120, 0.1); color: var(--tekst); font: inherit; text-align: left; cursor: pointer; }
+#km-nowy { margin: 6px 0 8px; padding: 10px 12px; border-radius: 10px; background: rgba(255, 210, 120, 0.16); box-shadow: inset 0 0 0 1px var(--akcent); }
+#km-nowy p { margin: 2px 0; }
+#km-nowy .km-n-tytul { color: var(--akcent); font-size: 15.5px; font-weight: 600; }
+#km-lista { margin: 0; padding: 0; list-style: none; }
+.km { padding: 7px 0; border-bottom: 1px solid rgba(242, 237, 228, 0.08); }
+.km p { margin: 0; }
+.km-tytul { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 8px; }
+.km-tytul span, .km-opis { color: var(--przygaszony); font-size: 12.5px; }
+.km-dol { display: flex; align-items: center; gap: 8px; margin-top: 3px; }
+.km-pas { flex: 1; height: 6px; border-radius: 3px; background: rgba(242, 237, 228, 0.12); overflow: hidden; }
+.km-pas i { display: block; width: 0; height: 100%; background: var(--akcent); }
+.km-stan { font-size: 12.5px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.km[data-stan="ma"] .km-stan { color: #8fd68a; }
+.km[data-stan="ma"] .km-pas i { background: #8fd68a; }
+.km[data-stan="nastepny"] .km-tytul b { color: var(--akcent); }
+.km[data-stan="dalej"] { opacity: 0.55; }
+.km[data-stan="dalej"] .km-dol { display: none; }
+#d-rodzaje button:disabled, #s-rodzaje button:disabled, #e-rodzaje button:disabled, #wo-rodzaje button:disabled { opacity: 0.45; cursor: default; }
+#s-rodzaje button { flex-wrap: wrap; }
+#s-rodzaje button span { flex: 1 1 0; min-width: 0; }
+#s-rodzaje button small { flex-basis: 100%; padding-left: 22px; color: var(--przygaszony); font-size: 11.5px; }
+/* telefon obrócony: przy panelu 350 px nazwy stref (też „Przemysłowa wysoka”) w jednym wierszu — mniejszy kwadracik
+   i odstępy, napis tej samej wielkości; panel Strefy mieści się pod górnym paskiem (prośba autora 16.12.2026) */
+@media (orientation: landscape) and (max-height: 560px) {
+  #s-rodzaje button { padding: 4px 5px; gap: 5px; }
+  #s-rodzaje i { width: 14px; height: 14px; }
+  #s-rodzaje button small { padding-left: 19px; }
+}
