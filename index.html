@@ -32,14 +32,14 @@
     <button type="button" data-kafli="2" aria-pressed="false">2 km</button>
     <button type="button" data-kafli="3" aria-pressed="false">3 km</button>
   </div>
-  <!-- próba obciążenia (etap 6): udawani mieszkańcy liczeni w każdym kroku miasta — pomiar, nie gra -->
+  <!-- próba obciążenia (etap 6): udawani mieszkańcy w każdym kroku miasta -->
   <div id="proba" role="group" aria-label="Próba liczenia miasta"><span class="podpis">Próba liczenia:</span>
     <button type="button" data-n="0" aria-pressed="true">bez</button>
     <button type="button" data-n="100000" aria-pressed="false">100 tys.</button>
     <button type="button" data-n="1000000" aria-pressed="false">1 mln</button>
   </div>
-  <!-- próbne miasto (etap 8): 2000 budynków próbnych — pomiar rysowania „z klocków” i „z monolitów”, nie gra.
-       Pakiet pomiarowy po 0.23.1: „mieszane” — 2000 budynków z losowych wzorów biblioteki; przelot kamery 220 → 60 → 220 m -->
+  <!-- próbne miasto (etap 8): 2000 budynków próbnych — pomiar rysowania, nie gra.
+       Po 0.23.1: „mieszane” — losowe wzory biblioteki; przelot kamery 220 → 60 → 220 m -->
   <div id="proba-miasta" role="group" aria-label="Próbne miasto"><span class="podpis">Próbne miasto:</span>
     <button type="button" data-tryb="bez" aria-pressed="true">bez</button>
     <button type="button" data-tryb="klocki" aria-pressed="false">z klocków</button>
@@ -49,17 +49,19 @@
     <button type="button" data-tryb="mieszane" aria-pressed="false">mieszane</button>
     <button id="przelot" type="button" aria-pressed="false">przelot kamery</button>
   </div>
-  <!-- pędzel wody (etap 27a): próba modułu wody — woda z pędzla spływa i tworzy jezioro; nie narzędzie gracza -->
+  <!-- pędzel wody (etap 27a): próba modułu wody, nie narzędzie gracza -->
   <div id="proba-wody" role="group" aria-label="Woda"><span class="podpis">Woda:</span>
     <button id="pedzel-wody" type="button">pędzel wody</button>
     <button id="wyglad-wody" type="button" aria-pressed="true">wygląd: nowy</button>
   </div>
   <!-- noc próbna (etap 18): czy nakładki są czytelne nocą — światła jak noc w MajaCraft; prawdziwa pora dnia później.
-       Próba cienia (po 0.20.1, cien-proba.ts): cień co klatkę / po zmianie / bez — każde dotknięcie przełącza dalej -->
+       Próba cienia (po 0.20.1, cien-proba.ts): cień co klatkę / po zmianie / bez — dotknięcie przełącza dalej.
+       „ruch” (etap 28, ruch-gra.ts): z autami i pieszymi albo bez — do porównania klatek -->
   <div id="proba-pory" role="group" aria-label="Światło (próba)"><span class="podpis">Światło:</span>
     <button type="button" data-pora="dzien" aria-pressed="true">dzień</button>
     <button type="button" data-pora="noc" aria-pressed="false">noc (próba)</button>
     <button id="proba-cienia" type="button" data-cien="klatka">cień co klatkę</button>
+    <button id="proba-ruchu" type="button" aria-pressed="true">ruch: jest</button>
   </div>
   </div>
 </div>
