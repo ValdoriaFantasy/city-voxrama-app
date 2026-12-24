@@ -76,10 +76,10 @@
 }
 
 /* linie (etap 31–33, transport-narzedzie.ts): kółka linii w ich barwach i „+”, pod nimi liczba pojazdów i cena biletu obok siebie */
-#aut-panel .usl-przyciski, #tram-panel .usl-przyciski, #metro-panel .usl-przyciski, #prom-panel .usl-przyciski { grid-template-columns: repeat(3, 1fr); }
-/* kolej ma cztery przyciski (od stacji towarowej): w jednym rzędzie, żeby panel nie zasłaniał więcej mapy */
-#kolej-panel .usl-przyciski { grid-template-columns: repeat(4, 1fr); gap: 4px; }
-#kolej-panel .usl-przyciski button { padding: 2px; font-size: 12px; line-height: 1.1; }
+#aut-panel .usl-przyciski, #tram-panel .usl-przyciski, #metro-panel .usl-przyciski { grid-template-columns: repeat(3, 1fr); }
+/* kolej (od stacji towarowej) i promy (od portów) mają cztery przyciski: w jednym rzędzie, żeby panel nie zasłaniał więcej mapy */
+#kolej-panel .usl-przyciski, #prom-panel .usl-przyciski { grid-template-columns: repeat(4, 1fr); gap: 4px; }
+#kolej-panel .usl-przyciski button, #prom-panel .usl-przyciski button { padding: 2px; font-size: 12px; line-height: 1.1; }
 .li-lista { display: grid; grid-template-columns: repeat(8, 1fr); gap: 4px; margin-top: 6px; }
 .li-lista button { min-width: 0; min-height: 40px; padding: 0; font-weight: 700; }
 .li-lista button:not([data-nr="0"]) { border: 0; background: radial-gradient(circle, var(--linia) 0 14px, transparent 15px); color: #14181d; }
