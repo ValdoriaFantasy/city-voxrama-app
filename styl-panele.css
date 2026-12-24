@@ -79,6 +79,8 @@
 #aut-panel .usl-przyciski, #tram-panel .usl-przyciski, #metro-panel .usl-przyciski { grid-template-columns: repeat(3, 1fr); }
 /* kolej (od stacji towarowej) i promy (od portów) mają cztery przyciski: w jednym rzędzie, żeby panel nie zasłaniał więcej mapy */
 #kolej-panel .usl-przyciski, #prom-panel .usl-przyciski { grid-template-columns: repeat(4, 1fr); gap: 4px; }
+/* 0.44.0: kolej otwarta, a stacja towarowa jeszcze nie — jej próg mieści się w jednym wierszu dzięki szerszej kolumnie */
+#kolej-panel .usl-przyciski { grid-template-columns: 1fr 1.3fr 1fr 0.7fr; }
 #kolej-panel .usl-przyciski button, #prom-panel .usl-przyciski button { padding: 2px; font-size: 12px; line-height: 1.1; }
 .li-lista { display: grid; grid-template-columns: repeat(8, 1fr); gap: 4px; margin-top: 6px; }
 .li-lista button { min-width: 0; min-height: 40px; padding: 0; font-weight: 700; }
@@ -96,4 +98,15 @@
 .li-usun { min-height: 40px; border-color: #ff8a70 !important; color: #ffb3a1 !important; }
 @media (orientation: landscape) and (max-height: 560px) {
   .li-lista, .li-liczniki { margin-top: 4px; }
+}
+
+/* 0.44.0 (drogi-zmiana-narzedzie.ts): „Zmień za … zł” i „Anuluj”, gdy wybrana ulica czeka na przebudowę — w pionie rząd w panelu Drogi,
+   w telefonie obróconym szyna z lewej strony panelu nad okiem (jak wielkość ronda) */
+#d-zmiana { display: grid; grid-template-columns: 2fr 1fr; gap: 6px; margin-top: 6px; }
+#d-zmiana .tak:not(:disabled) { border-color: #7fd08a; background: rgba(90, 190, 110, 0.24); color: #b9f0c2; font-weight: 600; }
+#d-zmiana button:disabled { opacity: 0.45; cursor: default; }
+@media (orientation: landscape) {
+  #d-zmiana { position: fixed; z-index: 0; margin: 0; padding: 4px; grid-template-columns: 104px; gap: 4px;
+    right: calc(var(--prawo) + min(350px, 100% - 16px) + 6px); bottom: calc(var(--dol) + 52px + 46px);
+    border: 1px solid var(--kafel-brzeg); border-radius: 12px; background: var(--belka-tlo); }
 }

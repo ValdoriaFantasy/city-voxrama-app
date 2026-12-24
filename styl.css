@@ -71,10 +71,14 @@ h1 { margin: 10px 0 0; font-size: clamp(26px, 8vmin, 40px); letter-spacing: 0.02
 #d-rodzaje { grid-template-columns: repeat(3, 1fr); }
 #d-rodzaje [data-rodzaj="3"] { grid-column: span 2; }
 #d-tryby, #s-pedzle, #w-tryby { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 6px; }
-/* etap 29: „Światła” obok „Wyburz”, etap 33: „Tunel” przed nim — pięć w pierwszym rzędzie, trzy w drugim; osobny rząd nie mieścił się w telefonie obróconym */
-#d-tryby { grid-template-columns: repeat(15, 1fr); }
-#d-tryby button { grid-column: span 5; }
-#d-tryby button:nth-child(-n + 5) { grid-column: span 3; }
+/* etap 29: „Światła” obok „Wyburz”, etap 33: „Tunel” przed nim, 0.44.0: „Przebuduj” — pięć w pierwszym rzędzie, cztery w drugim (szerokość według
+   napisu); trzeci rząd nie mieścił się w telefonie obróconym */
+#d-tryby { grid-template-columns: repeat(30, 1fr); column-gap: 4px; }
+#d-tryby button { grid-column: span 8; }
+#d-tryby button:nth-child(-n + 5) { grid-column: span 6; }
+#d-tryby button:nth-child(n + 6) { padding-inline: 2px; font-size: 13px; }
+#d-tryby [data-tryb="skrzyzowanie"] { grid-column: span 9; }
+#d-tryby [data-tryb="rondo"] { grid-column: span 5; }
 #d-tryby .zamek { opacity: 0.45; }
 #d-wielkosc { display: none; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 6px; }
 html[data-drogi="rondo"] #d-wielkosc, html[data-drogi="kwadrat"] #d-wielkosc { display: grid; }
