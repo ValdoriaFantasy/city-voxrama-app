@@ -126,28 +126,35 @@
 .duzy .napis { white-space: nowrap; }
 .duzy[aria-expanded="true"] { color: var(--akcent); }
 .duzy[aria-expanded="true"] .ik { background: rgba(60, 48, 24, 0.85); box-shadow: inset 0 0 0 2px var(--akcent), 0 0 0 1px rgba(0, 0, 0, 0.4), 0 2px 6px rgba(0, 0, 0, 0.3); }
+/* pięć kółek (etap 31); na wąskim telefonie w pionie stoją ciaśniej, żeby obok zmieściły się klatki i kompas */
+:root { --krok: 56px; }
+@media (orientation: portrait) and (max-width: 400px) { :root { --krok: 48px; } .duzy { width: 48px; font-size: 10px; letter-spacing: -0.2px; } }
+#transport-przycisk .napis { letter-spacing: -0.3px; }
 #drogi-przycisk { left: var(--lewo); }
-#strefy-przycisk { left: calc(var(--lewo) + 56px); }
-#media-przycisk { left: calc(var(--lewo) + 112px); }
-#uslugi-przycisk { left: calc(var(--lewo) + 168px); }
+#strefy-przycisk { left: calc(var(--lewo) + var(--krok)); }
+#media-przycisk { left: calc(var(--lewo) + 2 * var(--krok)); }
+#uslugi-przycisk { left: calc(var(--lewo) + 3 * var(--krok)); }
+#transport-przycisk { left: calc(var(--lewo) + 4 * var(--krok)); }
 /* 0.23.1: „!” przed wezbraniem rzeki i w czasie wezbrania (od 0.24.0 na kółku Media i zakładce Woda) */
 .duzy .uwaga[hidden] { display: none; }
 .duzy .uwaga { position: absolute; top: -4px; right: 0; display: grid; place-items: center; width: 17px; height: 17px; border-radius: 50%;
   background: #e8503a; color: #fff; font-size: 11px; font-style: normal; font-weight: 800; text-shadow: none; }
 
-/* 0.24.0 (etap 21): Prąd, Woda i Śmieci to zakładki na górze panelu kółka „Media” (media.ts) — ikona i podpis obok siebie */
-:is(#media-zakladki, #uslugi-zakladki, #strefy-zakladki) { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 6px; }
+/* 0.24.0 (etap 21): Prąd, Woda i Śmieci to zakładki na górze panelu kółka „Media” (media.ts) — ikona i podpis obok siebie;
+   klasę `zakladki-kolka` mają zakładki każdego kółka (identyfikator w :is trzyma tę samą ważność reguły) */
+:is(#media-zakladki, .zakladki-kolka) { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 6px; }
 #strefy-zakladki { grid-template-columns: repeat(2, 1fr); }
-:is(#media-zakladki, #uslugi-zakladki, #strefy-zakladki) .zakladka { position: relative; display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 40px;
+:is(#media-zakladki, .zakladki-kolka) .zakladka { position: relative; display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 40px;
   padding: 2px 6px; border: 1px solid rgba(242, 237, 228, 0.3); border-radius: 10px; background: rgba(242, 237, 228, 0.08);
   color: var(--tekst); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
-:is(#media-zakladki, #uslugi-zakladki, #strefy-zakladki) .ik { width: 20px; height: 20px; }
-/* etap 24: cztery zakładki Usług w jednym rzędzie — w pionie ikona nad napisem */
+:is(#media-zakladki, .zakladki-kolka) .ik { width: 20px; height: 20px; }
+/* etap 24 i 34: pięć zakładek Usług i cztery Transportu w jednym rzędzie — w pionie ikona nad napisem */
 #uslugi-zakladki { grid-template-columns: repeat(5, 1fr); gap: 4px; }
-@media (orientation: portrait) { #uslugi-zakladki .zakladka { flex-direction: column; gap: 1px; padding: 3px 0; font-size: 12px; } }
-:is(#media-zakladki, #uslugi-zakladki, #strefy-zakladki) .zakladka[aria-expanded="true"] { border-color: var(--akcent); background: rgba(255, 210, 120, 0.22); color: var(--akcent); }
-:is(#media-zakladki, #uslugi-zakladki, #strefy-zakladki) .uwaga[hidden] { display: none; }
-:is(#media-zakladki, #uslugi-zakladki, #strefy-zakladki) .uwaga { position: absolute; top: -6px; right: -4px; display: grid; place-items: center; width: 17px; height: 17px;
+#transport-zakladki { grid-template-columns: repeat(4, 1fr); gap: 4px; }
+@media (orientation: portrait) { :is(#uslugi-zakladki, #transport-zakladki) .zakladka { flex-direction: column; gap: 1px; padding: 3px 0; font-size: 12px; } }
+:is(#media-zakladki, .zakladki-kolka) .zakladka[aria-expanded="true"] { border-color: var(--akcent); background: rgba(255, 210, 120, 0.22); color: var(--akcent); }
+:is(#media-zakladki, .zakladki-kolka) .uwaga[hidden] { display: none; }
+:is(#media-zakladki, .zakladki-kolka) .uwaga { position: absolute; top: -6px; right: -4px; display: grid; place-items: center; width: 17px; height: 17px;
   border-radius: 50%; background: #e8503a; color: #fff; font-size: 11px; font-style: normal; font-weight: 800; }
 
 /* 0.23.3: gdy palec rysuje przy otwartym narzędziu, belka, kółka i róg przygasają — zostaje mapa, panel i wybrane narzędzie
@@ -197,15 +204,15 @@ html[data-rysuje] #pomiar { opacity: 0.3; }
 /* 0.24.0: w poziomie zakładki Mediów stoją szyną tuż z lewej strony panelu, równo z jego górą (media.ts ustawia top i right;
    szyna leży w stronie, nie w panelu, który przewija się i uciąłby ją) — u góry panel (najwyżej 246 px na Honorze) musiałby
    się przewijać; panel zostaje szeroki jak przed etapem 21 (podpis zakładki zostaje dla czytnika ekranu) */
-:is(#media-zakladki, #uslugi-zakladki, #strefy-zakladki)[hidden] { display: none; }
+:is(#media-zakladki, .zakladki-kolka)[hidden] { display: none; }
 @media (orientation: landscape) {
-  :is(#media-zakladki, #uslugi-zakladki, #strefy-zakladki) { position: fixed; z-index: 0; grid-template-columns: 40px; gap: 4px; margin: 0; padding: 4px;
+  :is(#media-zakladki, .zakladki-kolka) { position: fixed; z-index: 0; grid-template-columns: 40px; gap: 4px; margin: 0; padding: 4px;
     border: 1px solid var(--kafel-brzeg); border-radius: 12px; background: var(--belka-tlo); }
-  :is(#media-zakladki, #uslugi-zakladki, #strefy-zakladki) .zakladka { width: 40px; padding: 0; }
-  :is(#media-zakladki, #uslugi-zakladki, #strefy-zakladki) .napis { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-  /* etap 25: pięć zakładek Usług w dwóch kolumnach (szyna 92 × 136 px) — w jednej (224 px) nie zostałoby miejsca na oko pod nią;
+  :is(#media-zakladki, .zakladki-kolka) .zakladka { width: 40px; padding: 0; }
+  :is(#media-zakladki, .zakladki-kolka) .napis { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  /* etap 25 i 34: zakładki Usług i Transportu w dwóch kolumnach (szyna 92 px, pięć zakładek — 136 px wysokości) — w jednej (224 px) nie zostałoby miejsca na oko pod nią;
      panele Usług co najmniej tak wysokie jak szyna z okiem */
-  #uslugi-zakladki { grid-template-columns: 40px 40px; }
+  :is(#uslugi-zakladki, #transport-zakladki) { grid-template-columns: 40px 40px; }
   #zdr-panel, #edu-panel, .usl-panel { min-height: min(184px, calc(100% - var(--dol) - 52px - var(--belka) - 8px)); }
 }
 
@@ -213,7 +220,7 @@ html[data-rysuje] #pomiar { opacity: 0.3; }
 #kompas { position: fixed; top: auto; left: auto; right: var(--prawo); bottom: var(--dol); }
 #igla { inset: 8px; }
 #pomiar { position: fixed; left: auto; right: calc(var(--prawo) + 52px); bottom: var(--dol); isolation: isolate; display: flex; align-items: center;
-  min-height: 44px; max-width: calc(100% - var(--lewo) - 224px - 52px - var(--prawo)); padding: 0 10px; border-radius: 10px; background: none;
+  min-height: 44px; max-width: calc(100% - var(--lewo) - 5 * var(--krok) - 52px - var(--prawo)); padding: 0 10px; border-radius: 10px; background: none;
   color: #e4e8ec; font-size: 11px; line-height: 1.2; white-space: nowrap; text-shadow: var(--obrys); }
 #pomiar::before { position: absolute; z-index: -1; inset: 9px 0; border-radius: 13px; background: var(--kolko); content: ""; }
 #pomiar[aria-expanded="true"]::before { background: rgba(60, 48, 24, 0.9); }

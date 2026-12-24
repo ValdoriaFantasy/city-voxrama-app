@@ -1,0 +1,66 @@
+/* City Voxrama — wnętrze paneli narzędzi z własnymi wierszami (wydzielone ze styl.css w etapie 31, bez zmiany wyglądu): dzielnice
+   (etap 26) i linie autobusowe (etap 31). Położenie paneli i kółek — w styl-hud.css. Wczytywany ostatni. */
+/* dzielnice (etap 26): lista z barwami jak przy strefach, sposób malowania z „Zdejmij” i „Zasady”, tabliczki z nazwami na mapie
+   (nie łapią dotyku) i okno zasad (dzielnice-narzedzie.ts, dzielnice-napisy.ts, dzielnice-okno.ts) */
+#dz-lista { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
+#dz-lista button { display: flex; align-items: center; gap: 6px; min-width: 0; text-align: left; }
+#dz-lista button span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#dz-lista i, #dz-napisy i, #dzielnica h2 i { flex: none; width: 16px; height: 16px; border-radius: 4px; border: 1px solid rgba(0, 0, 0, 0.4); }
+#dz-sposoby { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; margin-top: 6px; }
+#dz-sposoby button { grid-column: span 2; }
+#dz-sposoby button:nth-child(n + 4) { grid-column: span 3; }
+#dz-panel button:disabled { opacity: 0.45; cursor: default; }
+#dz-zdejmij[aria-pressed="true"] { border-color: #ff8a70 !important; background: rgba(255, 110, 80, 0.22) !important; color: #ffb3a1 !important; }
+#dz-napisy { position: fixed; inset: 0; overflow: hidden; pointer-events: none; }
+#dz-napisy span { position: absolute; left: 0; top: 0; display: flex; align-items: center; gap: 6px; padding: 3px 8px 3px 5px; border-radius: 9px;
+  background: rgba(18, 22, 28, 0.86); color: #f2f2f2; font-size: 13px; line-height: 1.2; white-space: nowrap; }
+#dz-napisy .wybrana { z-index: 1; box-shadow: 0 0 0 2px var(--akcent); }
+#dzielnica { background: #0e1218; }
+#dzielnica h2 { display: flex; align-items: center; gap: 8px; }
+#dzielnica h3 { margin: 12px 0 4px; }
+#dzielnica p { margin: 4px 0 0; color: var(--przygaszony); font-size: 12.5px; }
+#dzielnica label { display: block; color: var(--przygaszony); font-size: 12px; }
+#dz-nazwa { box-sizing: border-box; width: 100%; height: 44px; margin-top: 4px; padding: 0 12px; border: 1px solid rgba(242, 237, 228, 0.3);
+  border-radius: 10px; background: rgba(242, 237, 228, 0.08); color: var(--tekst); font: inherit; font-size: 16px; }
+#dzielnica button:not(.zamknij) { min-height: 44px; border: 1px solid rgba(242, 237, 228, 0.3); border-radius: 10px;
+  background: rgba(242, 237, 228, 0.08); color: var(--tekst); font: inherit; font-size: 14px; cursor: pointer; }
+#dzielnica button:disabled { opacity: 0.45; cursor: default; }
+#dzielnica button[aria-pressed="true"]:not(.zamknij) { border-color: var(--akcent); background: rgba(255, 210, 120, 0.22); color: var(--akcent); font-weight: 600; }
+#dz-podatki { display: grid; grid-template-columns: 56px 1fr 56px; align-items: center; gap: 8px; text-align: center; font-variant-numeric: tabular-nums; }
+#dz-poziomy { display: grid; grid-template-columns: 2fr repeat(4, 1fr); gap: 6px; }
+#dz-oszczedza, #dz-tiry { width: 100%; }
+#dz-usun { width: 100%; margin-top: 14px; }
+#dz-usun.pewny { border-color: #ff8a70 !important; background: rgba(255, 110, 80, 0.22) !important; color: #ffb3a1 !important; }
+@media (orientation: landscape) and (max-height: 560px) {
+  #dz-lista, #dz-sposoby { gap: 4px; }
+  #dz-lista { grid-template-columns: repeat(3, 1fr); }
+  #dzielnica { width: min(560px, 94vw); }
+  #dzielnica .kolumny { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  #dzielnica h3 { margin-top: 6px; }
+  #dz-poziomy { grid-template-columns: 1.7fr repeat(4, 1fr); gap: 5px; }
+  #dz-sposoby { grid-template-columns: repeat(5, 1fr); margin-top: 4px; }
+  #dz-sposoby button, #dz-sposoby button:nth-child(n + 4) { grid-column: auto; padding: 2px; font-size: 12px; }
+}
+
+/* linie (etap 31–33, transport-narzedzie.ts): kółka linii w ich barwach i „+”, pod nimi liczba pojazdów i cena biletu obok siebie */
+#aut-panel .usl-przyciski, #tram-panel .usl-przyciski, #metro-panel .usl-przyciski { grid-template-columns: repeat(3, 1fr); }
+/* kolej ma cztery przyciski (od stacji towarowej): w jednym rzędzie, żeby panel nie zasłaniał więcej mapy */
+#kolej-panel .usl-przyciski { grid-template-columns: repeat(4, 1fr); gap: 4px; }
+#kolej-panel .usl-przyciski button { padding: 2px; font-size: 12px; line-height: 1.1; }
+.li-lista { display: grid; grid-template-columns: repeat(8, 1fr); gap: 4px; margin-top: 6px; }
+.li-lista button { min-width: 0; min-height: 40px; padding: 0; font-weight: 700; }
+.li-lista button:not([data-nr="0"]) { border: 0; background: radial-gradient(circle, var(--linia) 0 14px, transparent 15px); color: #14181d; }
+.li-lista button:not([data-nr="0"])[aria-pressed="true"] { background: radial-gradient(circle, var(--linia) 0 14px, #14181d 14.5px 16px, #fff 16.5px 18.5px, transparent 19px);
+  color: #14181d; }
+.li-liczniki { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 6px; }
+.li-liczniki > div { display: grid; grid-template-columns: 40px 1fr 40px; align-items: center; text-align: center; font-variant-numeric: tabular-nums; }
+.li-liczniki > div > button { min-height: 40px; padding: 0; font-size: 18px; }
+.li-liczniki b { display: block; font-size: 14px; }
+.li-liczniki small { display: block; color: var(--przygaszony); font-size: 11px; }
+.li-liczniki [hidden], .li-lista [hidden] { display: none; }
+#aut-panel button:disabled, #tram-panel button:disabled, #metro-panel button:disabled, #kolej-panel button:disabled { opacity: 0.45; cursor: default; }
+.li-tory { min-height: 40px; border-color: #ffd35a !important; color: #ffe9a8 !important; }
+.li-usun { min-height: 40px; border-color: #ff8a70 !important; color: #ffb3a1 !important; }
+@media (orientation: landscape) and (max-height: 560px) {
+  .li-lista, .li-liczniki { margin-top: 4px; }
+}

@@ -67,7 +67,15 @@ h1 { margin: 10px 0 0; font-size: clamp(26px, 8vmin, 40px); letter-spacing: 0.02
 /* drogi (etap 10): panel narzędzia — przycisk i położenie panelu w styl-hud.css (od 0.20.4 duże przyciski w lewym dolnym
    rogu). Panel zasłania mapę (dotyk w panelu nie rysuje drogi pod nim). */
 #d-rodzaje, #wo-rodzaje { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
+/* etap 34: pięć rodzajów w dwóch rzędach (najdłuższa nazwa na dwie kolumny) — panel nie wyższy niż przed torem */
+#d-rodzaje { grid-template-columns: repeat(3, 1fr); }
+#d-rodzaje [data-rodzaj="3"] { grid-column: span 2; }
 #d-tryby, #s-pedzle, #w-tryby { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 6px; }
+/* etap 29: „Światła” obok „Wyburz”, etap 33: „Tunel” przed nim — pięć w pierwszym rzędzie, trzy w drugim; osobny rząd nie mieścił się w telefonie obróconym */
+#d-tryby { grid-template-columns: repeat(15, 1fr); }
+#d-tryby button { grid-column: span 5; }
+#d-tryby button:nth-child(-n + 5) { grid-column: span 3; }
+#d-tryby .zamek { opacity: 0.45; }
 #d-wielkosc { display: none; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 6px; }
 html[data-drogi="rondo"] #d-wielkosc, html[data-drogi="kwadrat"] #d-wielkosc { display: grid; }
 #drogi-panel button, #strefy-panel button, #woda-panel button, #prad-panel button, #wod-panel button, #smi-panel button, #zdr-panel button,
@@ -167,8 +175,9 @@ html[data-drogi="rondo"] #d-wielkosc, html[data-drogi="kwadrat"] #d-wielkosc { d
 /* w niskim poziomym ekranie mieszczą się trzy rzędy bez przewijania: 0.24.0 — siódma nakładka i trzy kolumny, 0.28.0 —
    jedenasta i cztery kolumny (miejsce na dwanaście); w pionie od 0.28.0 trzy kolumny — panel niższy niż z dziewięcioma */
 @media (orientation: landscape) and (max-height: 560px) {
-  #n-wybor { grid-template-columns: repeat(4, 1fr); gap: 4px; }
-  #n-wybor button { font-size: 12px; }
+  /* 0.32.0: trzynaście nakładek w trzech rzędach — przyciski tak szerokie jak nazwy (w czterech kolumnach byłby czwarty rząd) */
+  #n-wybor { display: flex; flex-wrap: wrap; gap: 4px; }
+  #n-wybor button { flex: 1 1 auto; min-width: 44px; padding: 4px 6px; font-size: 12px; }
   /* objaśnienie bursztynowych obiektów obok paska barw, nie w osobnym rzędzie — z nim panel by się przewijał */
   #n-legenda { display: grid; grid-template-columns: 1fr auto; column-gap: 10px; align-items: center; margin-top: 6px; }
   #n-barwy, #n-napisy { grid-column: 1; }
@@ -210,45 +219,4 @@ html[data-drogi="rondo"] #d-wielkosc, html[data-drogi="kwadrat"] #d-wielkosc { d
 @media (max-width: 560px) {
   #ludzie dl { grid-template-columns: 1fr; gap: 0; }
   #ludzie dd { margin-bottom: 6px; }
-}
-/* dzielnice (etap 26): lista z barwami jak przy strefach, sposób malowania z „Zdejmij” i „Zasady”, tabliczki z nazwami na mapie
-   (nie łapią dotyku) i okno zasad (dzielnice-narzedzie.ts, dzielnice-napisy.ts, dzielnice-okno.ts) */
-#dz-lista { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
-#dz-lista button { display: flex; align-items: center; gap: 6px; min-width: 0; text-align: left; }
-#dz-lista button span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-#dz-lista i, #dz-napisy i, #dzielnica h2 i { flex: none; width: 16px; height: 16px; border-radius: 4px; border: 1px solid rgba(0, 0, 0, 0.4); }
-#dz-sposoby { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; margin-top: 6px; }
-#dz-sposoby button { grid-column: span 2; }
-#dz-sposoby button:nth-child(n + 4) { grid-column: span 3; }
-#dz-panel button:disabled { opacity: 0.45; cursor: default; }
-#dz-zdejmij[aria-pressed="true"] { border-color: #ff8a70 !important; background: rgba(255, 110, 80, 0.22) !important; color: #ffb3a1 !important; }
-#dz-napisy { position: fixed; inset: 0; overflow: hidden; pointer-events: none; }
-#dz-napisy span { position: absolute; left: 0; top: 0; display: flex; align-items: center; gap: 6px; padding: 3px 8px 3px 5px; border-radius: 9px;
-  background: rgba(18, 22, 28, 0.86); color: #f2f2f2; font-size: 13px; line-height: 1.2; white-space: nowrap; }
-#dz-napisy .wybrana { z-index: 1; box-shadow: 0 0 0 2px var(--akcent); }
-#dzielnica { background: #0e1218; }
-#dzielnica h2 { display: flex; align-items: center; gap: 8px; }
-#dzielnica h3 { margin: 12px 0 4px; }
-#dzielnica p { margin: 4px 0 0; color: var(--przygaszony); font-size: 12.5px; }
-#dzielnica label { display: block; color: var(--przygaszony); font-size: 12px; }
-#dz-nazwa { box-sizing: border-box; width: 100%; height: 44px; margin-top: 4px; padding: 0 12px; border: 1px solid rgba(242, 237, 228, 0.3);
-  border-radius: 10px; background: rgba(242, 237, 228, 0.08); color: var(--tekst); font: inherit; font-size: 16px; }
-#dzielnica button:not(.zamknij) { min-height: 44px; border: 1px solid rgba(242, 237, 228, 0.3); border-radius: 10px;
-  background: rgba(242, 237, 228, 0.08); color: var(--tekst); font: inherit; font-size: 14px; cursor: pointer; }
-#dzielnica button:disabled { opacity: 0.45; cursor: default; }
-#dzielnica button[aria-pressed="true"]:not(.zamknij) { border-color: var(--akcent); background: rgba(255, 210, 120, 0.22); color: var(--akcent); font-weight: 600; }
-#dz-podatki { display: grid; grid-template-columns: 56px 1fr 56px; align-items: center; gap: 8px; text-align: center; font-variant-numeric: tabular-nums; }
-#dz-poziomy { display: grid; grid-template-columns: 2fr repeat(4, 1fr); gap: 6px; }
-#dz-oszczedza { width: 100%; }
-#dz-usun { width: 100%; margin-top: 14px; }
-#dz-usun.pewny { border-color: #ff8a70 !important; background: rgba(255, 110, 80, 0.22) !important; color: #ffb3a1 !important; }
-@media (orientation: landscape) and (max-height: 560px) {
-  #dz-lista, #dz-sposoby { gap: 4px; }
-  #dz-lista { grid-template-columns: repeat(3, 1fr); }
-  #dzielnica { width: min(560px, 94vw); }
-  #dzielnica .kolumny { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-  #dzielnica h3 { margin-top: 6px; }
-  #dz-poziomy { grid-template-columns: 1.7fr repeat(4, 1fr); gap: 5px; }
-  #dz-sposoby { grid-template-columns: repeat(5, 1fr); margin-top: 4px; }
-  #dz-sposoby button, #dz-sposoby button:nth-child(n + 4) { grid-column: auto; padding: 2px; font-size: 12px; }
 }
