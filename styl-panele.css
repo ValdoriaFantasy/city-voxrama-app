@@ -1,5 +1,38 @@
 /* City Voxrama — wnętrze paneli narzędzi z własnymi wierszami (wydzielone ze styl.css w etapie 31, bez zmiany wyglądu): dzielnice
-   (etap 26) i linie autobusowe (etap 31). Położenie paneli i kółek — w styl-hud.css. Wczytywany ostatni. */
+   (etap 26) i linie autobusowe (etap 31); od 0.41.0 też wybór mapy w menu „Nowe miasto” (w styl-menu.css zabrakło miejsca).
+   Położenie paneli i kółek — w styl-hud.css. Wczytywany ostatni. */
+/* wybór mapy (menu-mapy.ts): karta z podglądem, opisem i trudnością; w poziomie podgląd obok napisów i trzy karty w rzędzie */
+#n-mapy { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+#n-mapy button { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 8px; font-size: 15px; }
+#n-mapy canvas { width: 100%; max-width: 160px; aspect-ratio: 1; flex: none; border-radius: 8px; background: #1d2a36; opacity: 0.35;
+  transition: opacity 0.3s; }
+#n-mapy button.gotowy canvas { opacity: 1; }
+#n-mapy .tekst { display: flex; flex-direction: column; gap: 3px; min-width: 0; flex: 1 1 auto; line-height: 1.25; }
+#n-mapy .o-mapie { color: var(--przygaszony); font-size: 13px; }
+#n-mapy .trudnosc { margin-top: auto; font-size: 13px; font-weight: 600; }
+#n-mapy .kropki { display: block; font-size: 11px; letter-spacing: 1px; }
+#n-mapy .t1 { color: #9fdc8c; }
+#n-mapy .t2 { color: #ffd278; }
+#n-mapy .t3 { color: #ffa08c; }
+#n-mapy button[aria-checked="true"] { outline: 2px solid var(--akcent); outline-offset: -1px; background: rgba(255, 210, 120, 0.18); }
+#n-mapy button[aria-checked="true"] strong { color: var(--akcent); }
+/* „Załóż miasto” zawsze pod ręką: sześć map nie mieści się naraz na ekranie telefonu, więc przyciski stoją na dole, a mapy
+   przewijają się pod nimi (pasek na całą szerokość — cień przycięty do wysokości paska) */
+#menu #m-nowe-ekran { padding-bottom: 0; }
+#menu #m-nowe-ekran .dol { position: sticky; bottom: 0; z-index: 1; margin: auto 0 0; padding: 10px 0 max(12px, env(safe-area-inset-bottom));
+  background: #18232e; box-shadow: 0 0 0 100vmax #18232e; clip-path: inset(0 -100vmax); }
+@media (orientation: landscape) and (min-width: 640px) {
+  /* tytuł i nazwa w jednym rzędzie — obie trójki map widać od razu */
+  #menu #m-nowe-ekran:not([hidden]) { display: grid; grid-template: auto auto 1fr auto / auto auto minmax(0, 1fr); align-items: center;
+    gap: 10px 14px; padding-top: max(12px, env(safe-area-inset-top)); }
+  #menu #m-nowe-ekran > * { margin: 0; max-width: none; grid-column: 1 / -1; }
+  #menu #m-nowe-ekran > :is(h2, label, #n-nazwa) { grid-column: auto; }
+  #menu #m-nowe-ekran > .opis { align-self: start; }
+  #menu #n-mapy-opis { display: none; }
+  #n-mapy { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  #n-mapy button { flex-direction: row; align-items: stretch; gap: 8px; text-align: left; }
+  #n-mapy canvas { width: 84px; height: 84px; }
+}
 /* dzielnice (etap 26): lista z barwami jak przy strefach, sposób malowania z „Zdejmij” i „Zasady”, tabliczki z nazwami na mapie
    (nie łapią dotyku) i okno zasad (dzielnice-narzedzie.ts, dzielnice-napisy.ts, dzielnice-okno.ts) */
 #dz-lista { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }

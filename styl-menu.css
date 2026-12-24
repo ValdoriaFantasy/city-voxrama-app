@@ -33,15 +33,7 @@
   background: rgba(0, 0, 0, 0.25); color: var(--tekst); font: inherit; font-size: 17px; user-select: text; -webkit-user-select: text;
   touch-action: manipulation; }
 #n-nazwa:focus, #b-nazwa:focus { outline: 2px solid var(--akcent); outline-offset: 1px; }
-#n-mapy { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-#n-mapy button { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 8px; font-size: 15px; }
-#n-mapy canvas { width: 100%; max-width: 160px; aspect-ratio: 1; border-radius: 8px; background: #1d2a36; image-rendering: pixelated;
-  opacity: 0.35; transition: opacity 0.3s; }
-#n-mapy button.gotowy canvas { opacity: 1; }
-#n-mapy button[aria-checked="true"] { border: 2px solid var(--akcent); background: rgba(255, 210, 120, 0.18); color: var(--akcent);
-  font-weight: 600; }
-@media (orientation: landscape) and (min-width: 640px) { #n-mapy { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  #menu .ekran > * { max-width: 720px; } #m-glowne > * { max-width: 460px; } }
+@media (orientation: landscape) and (min-width: 640px) { #menu .ekran > * { max-width: 720px; } #m-glowne > * { max-width: 460px; } }
 #menu .opis { margin: 0; color: var(--przygaszony); font-size: 14px; line-height: 1.45; }
 #menu .dol { display: flex; gap: 10px; margin-top: 6px; }
 #menu .dol button { flex: 1; }
