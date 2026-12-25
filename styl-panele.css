@@ -110,3 +110,23 @@
     right: calc(var(--prawo) + min(350px, 100% - 16px) + 6px); bottom: calc(var(--dol) + 52px + 46px);
     border: 1px solid var(--kafel-brzeg); border-radius: 12px; background: var(--belka-tlo); }
 }
+/* pomniki za kamienie milowe (0.45.0): wiersz z „Postaw” w oknie „Kamienie milowe” (pomniki-okno.ts), panel stawiania w siatce jak Zieleń
+   (pomniki-narzedzie.ts) i jednorazowa wiadomość o prawach — w miejscu podpowiedzi, która na ten czas znika */
+.km-pomnik { display: flex; align-items: center; gap: 8px; margin-top: 4px; }
+.km-pomnik p { flex: 1; min-width: 0; font-size: 13px; line-height: 1.3; }
+.km-pomnik small { display: block; color: var(--przygaszony); font-size: 12px; }
+.km-pomnik button, #pw-pokaz { flex: none; min-width: 84px; min-height: 44px; padding: 4px 10px; border: 1px solid var(--akcent); border-radius: 10px;
+  background: rgba(255, 210, 120, 0.18); color: var(--akcent); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+.km-pomnik button:disabled { max-width: 96px; border-color: rgba(242, 237, 228, 0.3); background: transparent; color: var(--przygaszony); font-size: 12.5px; font-weight: 400; cursor: default; }
+.km-stoi { flex: none; color: #8fd68a; font-size: 12.5px; }
+#pom-panel .usl-przyciski button:disabled { opacity: 0.45; cursor: default; }
+#pomniki-wiesc { position: fixed; z-index: 0; left: 50%; top: calc(var(--belka) + 60px); transform: translateX(-50%); width: min(420px, calc(100% - 16px));
+  display: flex; align-items: center; gap: 4px; padding: 4px 0 4px 12px; border: 1px solid var(--akcent); border-radius: 12px;
+  background: rgba(20, 26, 32, 0.92); color: var(--tekst); font-size: 13px; line-height: 1.35; box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35); }
+#pomniki-wiesc p { flex: 1; min-width: 0; margin: 6px 0; }
+#pomniki-wiesc b { color: var(--akcent); font-weight: 600; }
+#pw-zamknij { flex: none; width: 44px; height: 44px; border: 0; background: transparent; color: var(--tekst); font: inherit; font-size: 22px; }
+#pomniki-wiesc:not([hidden]) + #podpowiedz { display: none; }
+@media (orientation: landscape) {
+  #pomniki-wiesc { left: calc(var(--lewo) + 52px); transform: none; top: calc(var(--belka) + 36px); width: min(420px, calc(100% - var(--lewo) - 52px - 374px)); }
+}
