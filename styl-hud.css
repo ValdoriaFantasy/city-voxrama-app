@@ -234,10 +234,10 @@ html[data-rysuje] #pomiar { opacity: 0.3; }
 }
 
 /* podpowiedź: w pionie pod rzędem małych kwadratów i dymkiem prędkości, na całą szerokość; w telefonie obróconym z lewej,
-   obok kwadratów i pod zakładką daty — prawą kolumnę zajmują panele narzędzi */
-#podpowiedz { top: calc(var(--belka) + 60px); }
+   obok kwadratów i pod zakładką daty — prawą kolumnę zajmują panele narzędzi; 0.46.0: nad dużymi przyciskami, dłuższa się przewija */
+#podpowiedz { top: calc(var(--belka) + 60px); max-height: calc(100% - var(--belka) - 60px - var(--dol-okien, 78px)); }
 @media (orientation: landscape) {
-  #podpowiedz { left: calc(var(--lewo) + 52px); transform: none; top: calc(var(--belka) + 36px);
+  #podpowiedz { left: calc(var(--lewo) + 52px); transform: none; top: calc(var(--belka) + 36px); max-height: calc(100% - var(--belka) - 36px - var(--dol-okien, 78px));
     width: min(420px, calc(100% - var(--lewo) - 52px - 374px)); }
 }
 

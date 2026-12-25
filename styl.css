@@ -195,8 +195,9 @@ html[data-drogi="rondo"] #d-wielkosc, html[data-drogi="kwadrat"] #d-wielkosc { d
 #podpowiedz { position: fixed; z-index: 0; left: 50%; transform: translateX(-50%);
   width: min(420px, calc(100% - 16px)); display: flex; align-items: flex-start; gap: 4px; padding: 4px 0 4px 12px; border-radius: 12px;
   border: 1px solid rgba(255, 210, 120, 0.5); background: rgba(20, 26, 32, 0.88); color: var(--tekst); font-size: 13px; line-height: 1.35;
-  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35); }
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35); overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; }
 #podpowiedz p { flex: 1; min-width: 0; margin: 6px 0; }
+#pp-zamknij { position: sticky; top: 0; }
 #podpowiedz b { color: var(--akcent); font-weight: 600; }
 #pp-strefy { white-space: nowrap; }
 #pp-strefy i { display: inline-block; width: 10px; height: 10px; margin-right: 4px; border-radius: 3px; vertical-align: -1px; }

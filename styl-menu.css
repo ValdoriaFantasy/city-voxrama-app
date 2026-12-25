@@ -149,12 +149,13 @@
 .opis-miasta .kryzys { color: var(--akcent); }
 #bz-ostrzezenie { margin: 6px 0 0; padding: 7px 10px; border-left: 3px solid #dc3c3d; border-radius: 6px; background: rgba(220, 60, 61, 0.16);
   font-size: 13px; }
-#bz-zakladki { display: grid; grid-template-columns: repeat(5, 1fr); gap: 2px; margin: 8px 0; padding: 2px; border-radius: 12px;
+#bz-zakladki { display: grid; grid-template-columns: repeat(6, auto); gap: 2px; margin: 8px 0; padding: 2px; border-radius: 12px;
   background: rgba(242, 237, 228, 0.08); }
 #bz-zakladki button { min-width: 0; height: 40px; padding: 0 4px; border: 0; border-radius: 10px; background: transparent; color: var(--tekst);
   font: inherit; font-size: 13px; cursor: pointer; }
 #bz-zakladki button[aria-selected="true"] { background: rgba(255, 210, 120, 0.25); color: var(--akcent); font-weight: 600;
   box-shadow: inset 0 0 0 1px var(--akcent); }
+@media (max-width: 440px) { #bz-zakladki { grid-template-columns: repeat(3, 1fr); } } /* 0.47.0: sześć zakładek w dwóch rzędach */
 .bz-rada { margin: 4px 0 8px; color: var(--przygaszony); font-size: 12px; line-height: 1.35; }
 .bz-stawka { display: grid; grid-template-columns: 1fr 44px 46px 44px; align-items: center; gap: 4px; padding: 4px 0;
   border-bottom: 1px solid rgba(242, 237, 228, 0.08); }
@@ -166,6 +167,16 @@
 .bz-stawka button { width: 44px; padding: 0; font-size: 20px; }
 .bz-stawka button:disabled, .bz-k-przyciski button:disabled { opacity: 0.35; cursor: default; }
 .bz-stawka b { text-align: center; font-size: 16px; font-variant-numeric: tabular-nums; }
+/* 0.47.0: programy miasta — napisy i przełącznik 60 × 44 px (budzet-programy-okno.ts) */
+.bz-program { display: grid; grid-template-columns: 1fr 60px; align-items: center; gap: 8px; padding: 6px 0; border-bottom: 1px solid rgba(242, 237, 228, 0.08); }
+.bz-program small { padding-left: 0; }
+.bz-program .bz-uwaga { color: var(--akcent); }
+.bz-przelacznik { position: relative; width: 60px; height: 44px; padding: 0; border: 0; background: none; cursor: pointer; }
+.bz-przelacznik::before { position: absolute; inset: 7px 2px; border: 1px solid rgba(242, 237, 228, 0.4); border-radius: 15px; background: rgba(242, 237, 228, 0.12); content: ""; }
+.bz-przelacznik::after { position: absolute; top: 11px; left: 6px; width: 22px; height: 22px; border-radius: 50%; background: var(--tekst); content: ""; }
+.bz-przelacznik[aria-checked="true"]::before { border-color: var(--akcent); background: rgba(255, 210, 120, 0.45); }
+.bz-przelacznik[aria-checked="true"]::after { left: 32px; background: var(--akcent); }
+.bz-przelacznik:disabled { opacity: 0.35; cursor: default; }
 .bz-suma { display: grid; grid-template-columns: 1fr auto; gap: 3px 10px; margin: 10px 0 0; }
 .bz-suma dt { color: var(--przygaszony); }
 .bz-suma dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
