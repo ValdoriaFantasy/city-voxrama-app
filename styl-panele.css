@@ -142,3 +142,41 @@
 @media (orientation: landscape) {
   #pomniki-wiesc { left: calc(var(--lewo) + 52px); transform: none; top: calc(var(--belka) + 36px); width: min(420px, calc(100% - var(--lewo) - 52px - 374px)); }
 }
+/* dokupowanie terenu (etap 37): przycisk w „Kamieniach milowych” i okno „Teren miasta” (zakup-okno.ts) — mapka z dziewięcioma terenami pod palec;
+   w telefonie obróconym mapka z lewej, a obok niej opis, żeby wszystko było widać naraz */
+#teren-przycisk { width: 100%; min-height: 44px; margin: 4px 0 8px; padding: 6px 10px; border: 1px solid rgba(255, 210, 120, 0.45); border-radius: 10px;
+  background: rgba(255, 210, 120, 0.14); color: var(--akcent); font: inherit; font-weight: 600; cursor: pointer; }
+#teren-przycisk[hidden], #teren button[hidden] { display: none; }
+#teren { user-select: none; -webkit-user-select: none; }
+#teren-zamknij { width: 44px; height: 44px; margin-right: -10px; border: 0; background: transparent; color: var(--tekst); font: inherit; font-size: 26px; line-height: 1; cursor: pointer; }
+#teren-mapka { position: relative; display: grid; grid-template: repeat(3, 1fr) / repeat(3, 1fr); width: min(100%, 228px); aspect-ratio: 1; margin: 0 auto;
+  border-radius: 8px; overflow: hidden; background: #1d2a36; }
+#teren-mapka canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+#teren-mapka button { position: relative; min-width: 0; padding: 0; border: 0; background: none; color: #fff; font: inherit; font-size: 13px; cursor: pointer; }
+#teren-mapka button[data-stan="dalej"] { background: rgba(12, 16, 22, 0.66); cursor: default; }
+#teren-mapka button[data-stan="kupno"] { background: rgba(12, 16, 22, 0.28); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.5); }
+#teren-mapka b { padding: 2px 4px; border-radius: 6px; background: rgba(12, 16, 22, 0.78); font-weight: 700; white-space: nowrap; }
+#teren-mapka b:empty { display: none; }
+#teren-mapka button[aria-pressed="true"] { box-shadow: inset 0 0 0 3px var(--akcent); }
+#teren-mapka button[data-stan="kupno"][aria-pressed="true"] { background: none; }
+#teren-mapka button[aria-pressed="true"] b { color: var(--akcent); }
+#teren-opis { margin-top: 10px; }
+#teren #teren-nazwa { margin: 0 0 4px; color: var(--tekst); font-size: 15px; font-weight: 700; }
+#teren dl { display: grid; grid-template-columns: auto 1fr; gap: 3px 10px; margin: 0; }
+#teren dt { color: var(--przygaszony); }
+#teren dd { margin: 0; font-variant-numeric: tabular-nums; }
+#teren-zdania p { margin: 6px 0 0; }
+#teren-zdania .zle { padding: 6px 8px; border-left: 3px solid #f0a35c; border-radius: 4px; background: rgba(240, 163, 92, 0.14); }
+#teren-guziki { display: flex; gap: 8px; margin-top: 10px; }
+#teren-guziki button { min-height: 44px; flex: 1; padding: 6px 10px; border: 1px solid rgba(242, 237, 228, 0.28); border-radius: 10px;
+  background: rgba(242, 237, 228, 0.08); color: var(--tekst); font: inherit; cursor: pointer; }
+#teren-guziki #teren-kup { flex: 2; border-color: var(--akcent); background: rgba(255, 210, 120, 0.22); color: var(--akcent); font-weight: 600; }
+#teren-guziki #teren-kup:disabled { border-color: rgba(242, 237, 228, 0.2); background: rgba(242, 237, 228, 0.05); color: var(--przygaszony); cursor: default; }
+@media (orientation: landscape) and (min-width: 600px) {
+  #teren:not([hidden]) { display: grid; grid-template: auto 1fr / auto minmax(0, 1fr); column-gap: 14px; width: min(680px, calc(100% - 130px)); }
+  #teren .naglowek { grid-area: 1 / 2; min-height: 36px; margin: -4px 0 0; }
+  #teren-mapka { grid-area: 1 / 1 / 3 / 2; align-self: start; width: clamp(126px, calc(100vh - var(--gora-okien) - var(--dol-okien, 78px) - 30px), 300px); }
+  #teren-opis { grid-area: 2 / 2; margin: 0; }
+  #teren dl { display: flex; flex-wrap: wrap; gap: 0 8px; }
+  #teren dd + dt { margin-left: 8px; }
+}

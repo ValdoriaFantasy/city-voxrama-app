@@ -37,23 +37,21 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: var(--tlo); 
      wyższa niż panel przewija się palcem (wcześniej rosła w górę ponad panel, a tekst miał 60 px) */
   #panel #panel-przyciski { flex: 0 1 auto; max-width: 64%; flex-direction: column; flex-wrap: nowrap; align-self: stretch; min-height: 0;
     overflow-y: auto; overscroll-behavior: contain; pointer-events: auto; touch-action: pan-y; }
-  #mapy, #proba, #proba-miasta, #proba-wody, #proba-pory { margin-top: 2px; row-gap: 2px; }
+  #proba, #proba-miasta, #proba-wody, #proba-pory { margin-top: 2px; row-gap: 2px; }
   #panel .podpis { min-width: 6.5em; }
 }
-/* wybór wielkości mapy próbnej (etap 4): panel przepuszcza dotyk do sceny, przyciski nie */
-#mapy { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin-top: 8px; color: var(--przygaszony); }
-/* przyciski panelu: wielkość mapy i próba liczenia — w jednym rzędzie, gdy się mieszczą (telefon obrócony jest niski) */
+/* przyciski panelu (panel przepuszcza dotyk do sceny, przyciski nie) — w jednym rzędzie, gdy się mieszczą (telefon obrócony jest niski) */
 #panel-przyciski { display: flex; flex-wrap: wrap; column-gap: 16px; }
 #proba, #proba-miasta, #proba-wody, #proba-pory { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin-top: 8px; color: var(--przygaszony); }
-#mapy button, #proba button, #proba-miasta button, #proba-wody button,
+#proba button, #proba-miasta button, #proba-wody button,
 #proba-pory button { pointer-events: auto; min-width: 52px; min-height: 40px; padding: 0 10px; border: 1px solid rgba(242, 237, 228, 0.3);
   border-radius: 8px; background: rgba(242, 237, 228, 0.08); color: var(--tekst); font: inherit; cursor: pointer; }
-#mapy button[aria-pressed="true"], #proba button[aria-pressed="true"], #proba-miasta button[aria-pressed="true"],
+#proba button[aria-pressed="true"], #proba-miasta button[aria-pressed="true"],
 #proba-pory button[aria-pressed="true"] {
   border-color: var(--akcent); background: rgba(255, 210, 120, 0.22); color: var(--akcent); font-weight: 600;
 }
 /* telefon w pionie: przyciski prób panelu pomiaru bliżej siebie (po regułach wyżej, żeby je nadpisać) */
-@media (max-width: 560px) { #mapy, #proba, #proba-miasta, #proba-wody, #proba-pory { margin-top: 6px; } }
+@media (max-width: 560px) { #proba, #proba-miasta, #proba-wody, #proba-pory { margin-top: 6px; } }
 #igla { position: absolute; inset: 7px; display: block;
   background: linear-gradient(to bottom, #ff6a4d 0 50%, var(--tekst) 50% 100%);
   clip-path: polygon(50% 0, 64% 50%, 50% 100%, 36% 50%); }
