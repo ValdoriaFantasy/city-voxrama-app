@@ -107,6 +107,9 @@
 .li-usun { min-height: 40px; border-color: #ff8a70 !important; color: #ffb3a1 !important; }
 @media (orientation: landscape) and (max-height: 560px) {
   .li-lista, .li-liczniki { margin-top: 4px; }
+  /* 0.52.0: ludzie ze świata i towar to dwa wiersze zdania nad przyciskami — ciaśniejsze odstępy, żeby panel się nie przewijał */
+  :is(#kolej-panel, #prom-panel) :is(.usl-liczby, .usl-stan) { margin-bottom: 2px; }
+  :is(#kolej-panel, #prom-panel) .usl-info { margin-top: 2px; line-height: 1.2; }
 }
 
 /* 0.44.0 (drogi-zmiana-narzedzie.ts): „Zmień za … zł” i „Anuluj”, gdy wybrana ulica czeka na przebudowę — w pionie rząd w panelu Drogi,
