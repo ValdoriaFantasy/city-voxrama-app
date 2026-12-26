@@ -75,6 +75,15 @@
   #dz-sposoby button, #dz-sposoby button:nth-child(n + 4) { grid-column: auto; padding: 2px; font-size: 12px; }
 }
 
+/* hotele (0.51.0): szósta zakładka Usług — w pionie dalej jeden rząd, kolumny tak szerokie jak ich napisy; trzy hotele i Wyburz też w jednym
+   rzędzie, bo pod nimi są dwa wiersze: co przyciąga i co zniechęca turystów */
+@media (orientation: portrait) { #uslugi-zakladki { grid-template-columns: repeat(6, auto); } #uslugi-zakladki .zakladka { min-width: 40px; } }
+#hot-panel .usl-przyciski { grid-template-columns: 1fr 1fr 1.1fr 0.8fr; gap: 4px; }
+#hot-panel .usl-przyciski button { padding: 2px; font-size: 13px; line-height: 1.15; }
+.usl-skladniki { margin: 6px 2px 0; }
+.usl-skladniki p { margin: 0 0 2px; font-size: 12px; line-height: 1.3; }
+#hot-panel .usl-info { margin-top: 4px; }
+
 /* linie (etap 31–33, transport-narzedzie.ts): kółka linii w ich barwach i „+”, pod nimi liczba pojazdów i cena biletu obok siebie */
 #aut-panel .usl-przyciski, #tram-panel .usl-przyciski, #metro-panel .usl-przyciski { grid-template-columns: repeat(3, 1fr); }
 /* kolej (od stacji towarowej) i promy (od portów) mają cztery przyciski: w jednym rzędzie, żeby panel nie zasłaniał więcej mapy */

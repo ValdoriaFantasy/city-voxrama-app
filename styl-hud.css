@@ -98,9 +98,10 @@
    od 0.21.3 więcej luzu: krótka kwota (2,16 mln zł), równe odstępy między liczbami, zegar w belce */
 @media (orientation: landscape) {
   #belka { display: flex; align-items: center; gap: 8px; height: calc(46px + max(0px, env(safe-area-inset-top))); }
-  /* przy ciasnym ekranie (wcięcie aparatu) najpierw zwęża się odznaka (nazwa z wielokropkiem), liczby nie zachodzą na prędkość */
+  /* przy ciasnym ekranie (wcięcie aparatu) najpierw zwęża się odznaka (nazwa z wielokropkiem), liczby nie zachodzą na prędkość;
+     0.49.1: między liczbami najmniej 8 px (było 10) — na stronie 803 × 359 (Honor) nazwie brakowało 0,3 px */
   #p-odznaka { flex: 0 1 auto; }
-  #liczby { flex: 1 0 auto; align-self: stretch; justify-content: space-evenly; gap: 10px; }
+  #liczby { flex: 1 0 auto; align-self: stretch; justify-content: space-evenly; gap: 8px; }
   #liczby > button { gap: 4px; padding: 0 3px; }
   #liczby .ik { width: 16px; height: 16px; }
   #p-pieniadze { display: none; }
