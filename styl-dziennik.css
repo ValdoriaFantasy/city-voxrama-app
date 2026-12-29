@@ -35,7 +35,7 @@ button.dw-wpis { background: rgba(242, 237, 228, 0.1); cursor: pointer; }
 #pn-zamknij { flex: none; align-self: stretch; width: 44px; min-height: 44px; border: 0; background: transparent; color: var(--tekst); font: inherit; font-size: 22px; cursor: pointer; }
 
 /* Opcje: „Powiadomienia na ekranie” */
-#o-powiadomienia { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 8px; }
+#o-powiadomienia, #o-pora, #o-pogoda { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 8px; }
 
 @media (orientation: landscape) {
   #powiadomienie { left: calc(var(--lewo) + 52px); transform: none; top: calc(var(--belka) + 36px); width: min(420px, calc(100% - var(--lewo) - 52px - 374px)); }
