@@ -46,14 +46,15 @@
 #lista-pusta, #b-pusta { margin: 8px 0; color: var(--przygaszony); text-align: center; }
 #menu button.usun, #pytanie button.niebezpieczny { border-color: rgba(255, 120, 100, 0.6); color: #ffb4a6; }
 
-/* okno z pytaniem (usuwanie miasta) i krótka wiadomość na dole */
-#pytanie { position: fixed; inset: 0; z-index: 3; display: flex; align-items: center; justify-content: center; padding: 16px;
+/* okno z pytaniem (usuwanie miasta), okno błędu gry i krótka wiadomość na dole */
+#pytanie, #awaria { position: fixed; inset: 0; z-index: 3; display: flex; align-items: center; justify-content: center; padding: 16px;
   background: rgba(0, 0, 0, 0.55); }
-#pytanie .okno { width: 100%; max-width: 400px; padding: 18px; border-radius: 14px; background: #1f2934;
+#awaria { z-index: 6; }
+#pytanie .okno, #awaria .okno { width: 100%; max-width: 400px; padding: 18px; border-radius: 14px; background: #1f2934;
   box-shadow: 0 12px 40px rgba(0, 0, 0, 0.5); }
-#pytanie p { margin: 0 0 14px; font-size: 16px; line-height: 1.45; overflow-wrap: anywhere; }
-#pytanie .dol { display: flex; gap: 10px; }
-#pytanie button { flex: 1; min-height: 48px; border: 1px solid rgba(242, 237, 228, 0.28); border-radius: 12px;
+#pytanie p, #awaria p { margin: 0 0 14px; font-size: 16px; line-height: 1.45; overflow-wrap: anywhere; }
+#pytanie .dol, #awaria .dol { display: flex; gap: 10px; }
+#pytanie button, #awaria button { flex: 1; min-height: 48px; border: 1px solid rgba(242, 237, 228, 0.28); border-radius: 12px;
   background: rgba(242, 237, 228, 0.08); color: var(--tekst); font: inherit; font-size: 16px; cursor: pointer; }
 /* okno „Do biblioteki” (etap 9): strefa i poziom albo usługa dla własnego budynku */
 #b-miejsce { position: fixed; inset: 0; z-index: 3; display: flex; align-items: center; justify-content: center; padding: 12px;

@@ -20,47 +20,19 @@
 <link rel="stylesheet" href="styl-menu.css">
 <link rel="stylesheet" href="styl-hud.css">
 <link rel="stylesheet" href="styl-panele.css">
+<link rel="stylesheet" href="styl-dziennik.css">
 </head>
 <body>
 <canvas id="plotno"></canvas>
-<!-- napis pomiaru (etap 3; od 0.20.4 mała pigułka w prawym dolnym rogu): klatki, a gdzie jest miejsce — trójkąty, wywołania, start -->
+<!-- licznik klatek w rogu (etap 3; od 0.20.4 mała pigułka, od 0.54.0 można go schować w Opcjach): klatki, a gdzie jest miejsce — trójkąty,
+     wywołania, start; dotknięty otwiera liczby na mapie (app/src/panel-pomiaru.ts): najważniejsze i reszta -->
 <button id="pomiar" type="button" aria-expanded="false" aria-controls="panel" title="Pomiar — dotknij, żeby zobaczyć więcej"></button>
 <div id="panel" hidden>
-  <div id="panel-tekst" role="status"></div>
-  <div id="panel-przyciski">
-  <!-- próba obciążenia (etap 6): udawani mieszkańcy w każdym kroku miasta -->
-  <div id="proba" role="group" aria-label="Próba liczenia miasta"><span class="podpis">Próba liczenia:</span>
-    <button type="button" data-n="0" aria-pressed="true">bez</button>
-    <button type="button" data-n="100000" aria-pressed="false">100 tys.</button>
-    <button type="button" data-n="1000000" aria-pressed="false">1 mln</button>
-  </div>
-  <!-- próbne miasto (etap 8): 2000 budynków próbnych — pomiar rysowania, nie gra.
-       Po 0.23.1: „mieszane” — losowe wzory biblioteki; przelot kamery 220 → 60 → 220 m -->
-  <div id="proba-miasta" role="group" aria-label="Próbne miasto"><span class="podpis">Próbne miasto:</span>
-    <button type="button" data-tryb="bez" aria-pressed="true">bez</button>
-    <button type="button" data-tryb="klocki" aria-pressed="false">z klocków</button>
-    <button type="button" data-tryb="monolity" aria-pressed="false">monolity</button>
-    <button type="button" data-tryb="biblioteka" aria-pressed="false">biblioteka</button>
-    <button type="button" data-tryb="kamienice" aria-pressed="false">kamienice</button>
-    <button type="button" data-tryb="mieszane" aria-pressed="false">mieszane</button>
-    <button id="przelot" type="button" aria-pressed="false">przelot kamery</button>
-  </div>
-  <!-- pędzel wody (etap 27a): próba modułu wody, nie narzędzie gracza -->
-  <div id="proba-wody" role="group" aria-label="Woda"><span class="podpis">Woda:</span>
-    <button id="pedzel-wody" type="button">pędzel wody</button>
-    <button id="wyglad-wody" type="button" aria-pressed="true">wygląd: nowy</button>
-  </div>
-  <!-- noc próbna (etap 18): czy nakładki są czytelne nocą — światła jak noc w MajaCraft; prawdziwa pora dnia później.
-       Próba cienia (po 0.20.1, cien-proba.ts): cień co klatkę / po zmianie / bez — dotknięcie przełącza dalej.
-       „ruch” (etap 28, ruch-gra.ts): z autami i pieszymi albo bez — do porównania klatek -->
-  <div id="proba-pory" role="group" aria-label="Światło (próba)"><span class="podpis">Światło:</span>
-    <button type="button" data-pora="dzien" aria-pressed="true">dzień</button>
-    <button type="button" data-pora="noc" aria-pressed="false">noc (próba)</button>
-    <button id="proba-cienia" type="button" data-cien="klatka">cień co klatkę</button>
-    <button id="proba-ruchu" type="button" aria-pressed="true">ruch: jest</button>
-  </div>
-  </div>
+  <div id="panel-tekst" role="status"><p id="panel-wazne"></p><p id="panel-reszta"></p></div>
+  <div id="panel-przyciski"><button id="panel-opcje" type="button">Opcje i próby</button><button id="panel-zamknij" type="button">Zamknij</button></div>
 </div>
+<!-- Opcje (0.54.0): kółko nad kompasem, schowane przy otwartym narzędziu; okno składa app/src/opcje-okno.ts -->
+<button id="opcje-przycisk" type="button" title="Opcje: szczegóły obrazu" aria-label="Opcje" aria-controls="opcje" hidden><span data-ikona="suwaki"></span></button>
 <!-- kompas (etap 3; od 0.20.4 okrągły w prawym dolnym rogu, obok napisu pomiaru) -->
 <button id="kompas" type="button" title="Północ do góry" aria-label="Północ do góry"><span id="igla"></span></button>
 <!-- górny pasek gry (etap 6; od 0.20.4 belka — docs/plan-interfejsu.md): app/src/pasek.ts, hud-belka.ts, hud-popyt.ts,
@@ -92,12 +64,12 @@
     <button id="do-menu" type="button" title="Menu — zapisz i wróć do menu" aria-label="Menu" hidden><span data-ikona="zebatka"></span></button>
   </div>
 </div>
-<!-- małe kwadraty pod belką z lewej (0.20.4): nakładki i dzwonek podpowiedzi (podpowiedz-okno.ts) -->
+<!-- małe kwadraty pod belką z lewej (0.20.4): nakładki i dzwonek — dziennik miasta (0.56.0, dziennik-gra.ts), w nim schowana podpowiedź -->
 <div id="boczne">
   <button id="nakladki-przycisk" type="button" aria-expanded="false" aria-controls="nakladki-panel" title="Nakładki: dane miasta kolorem na mapie"
     aria-label="Nakładki" hidden><span data-ikona="warstwy"></span></button>
-  <button id="pp-dzwonek" type="button" aria-expanded="false" aria-controls="podpowiedz" title="Podpowiedź: czego miastu brakuje"
-    aria-label="Podpowiedź" hidden><span data-ikona="dzwonek"></span><i id="pp-znak" aria-hidden="true" hidden>!</i></button>
+  <button id="pp-dzwonek" type="button" aria-expanded="false" aria-controls="dziennik" title="Dziennik miasta"
+    aria-label="Dziennik miasta" hidden><span data-ikona="dzwonek"></span><i id="pp-znak" aria-hidden="true" hidden>!</i></button>
 </div>
 <!-- podpowiedź w grze (15.12.2026): czego miastu brakuje (app/src/podpowiedz-okno.ts); od 0.20.4 chowa się do dzwonka -->
 <div id="podpowiedz" role="status" aria-live="polite" hidden>
@@ -228,16 +200,6 @@
   </div>
   <p id="e-info" role="status"></p>
 </div>
-<div id="woda-panel" hidden>
-  <div id="w-tryby" role="group" aria-label="Pędzel wody">
-    <button type="button" data-tryb="wlej" aria-pressed="true">Wlej</button>
-    <button type="button" data-tryb="osusz" aria-pressed="false">Osusz</button>
-    <button id="w-gotowe" type="button">Gotowe</button>
-    <button type="button" data-pedzel="maly" aria-pressed="false">Mały pędzel</button>
-    <button type="button" data-pedzel="duzy" aria-pressed="true">Duży pędzel</button>
-  </div>
-  <p id="w-info" role="status"></p>
-</div>
 <main id="start" class="schowany">
   <img id="logo" src="ikona.png" alt="" width="128" height="128">
   <h1>City Voxrama</h1>
@@ -258,6 +220,7 @@
       <button id="m-miasta" type="button">Moje miasta<small id="m-ile"></small></button>
       <button id="m-z-pliku" type="button">Wczytaj kopię z pliku</button>
       <button id="m-budynki" type="button">Kreator budynków<small id="m-ile-b"></small></button>
+      <button id="m-opcje" type="button">Opcje</button>
     </div>
     <p id="wersja"></p>
     <!-- wyjście z gry (prośba autora 14.12.2026): zapis, koniec liczenia w tle, zamknięcie aplikacji -->
@@ -344,6 +307,12 @@
       <button id="pytanie-nie" type="button">Zostaw</button>
       <button id="pytanie-tak" type="button" class="niebezpieczny">Usuń</button>
     </div>
+  </div>
+</div>
+<div id="awaria" role="alertdialog" aria-modal="true" aria-labelledby="awaria-tekst" hidden>
+  <div class="okno">
+    <p id="awaria-tekst"></p>
+    <div class="dol"><button id="awaria-menu" type="button">Wyjdź do menu</button></div>
   </div>
 </div>
 <div id="b-miejsce" role="dialog" aria-modal="true" aria-labelledby="bm-tytul" hidden>
