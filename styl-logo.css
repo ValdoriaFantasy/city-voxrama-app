@@ -1,0 +1,27 @@
+/* City Voxrama — logo autora w menu i na ekranie wczytywania (0.58.1, rozdział docs/zasady/65-logo-i-ikona.md). Ostatni plik stylów:
+   musi być po styl.css i styl-menu.css, bo w telefonie obróconym układa menu inaczej. Same obrazki robi narzedzia/ikona.py. */
+/* nagłówkiem jest obrazek; nazwę gry czyta z niego czytnik ekranu („alt”) */
+h1 { margin: 0; line-height: 0; }
+/* ekran wczytywania: sam napis */
+#logo { width: min(100%, 420px); height: auto; }
+/* menu: wyspa z napisem, tak szeroka, żeby w pionie wszystkie przyciski zmieściły się bez przewijania (reszta menu ma do 557 px).
+   Wysokość ekranu bez paska adresu — w przeglądarce iPhone'a „100vh” liczy też to, co pasek zasłania */
+#m-glowne { --ekran: 100vh; }
+@supports (height: 100dvh) { #m-glowne { --ekran: 100dvh; } }
+#m-glowne .logo { height: auto;
+  width: clamp(190px, calc((var(--ekran) - 557px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)) * 1.2), min(100%, 440px)); }
+/* telefon obrócony: logo po lewej, przyciski po prawej — całe menu widać bez przewijania */
+@media (orientation: landscape) and (min-width: 640px) and (max-height: 560px) {
+  #m-glowne:not([hidden]) { display: grid; grid-template: auto auto auto / 1fr 1fr; gap: 6px 20px; align-content: safe center; justify-items: center;
+    padding-top: max(8px, env(safe-area-inset-top)); padding-bottom: max(8px, env(safe-area-inset-bottom)); }
+  #m-glowne > * { grid-column: 2; max-width: 400px; }
+  #m-glowne h1 { grid-area: 1 / 1 / 4 / 2; align-self: center; }
+  #m-glowne .logo { width: min(100%, calc((var(--ekran) - 24px) * 1.2), 440px); }
+  #m-glowne .podtytul { display: none; }
+  #m-glowne .przyciski { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  #m-glowne .przyciski button { grid-column: 1 / -1; }
+  #m-glowne #m-budynki { grid-column: 1; }
+  #m-glowne #m-opcje { grid-column: 2; }
+  #m-glowne button { min-height: 44px; padding-block: 4px; font-size: 16px; line-height: 1.15; }
+  #m-glowne #wersja, #m-glowne #m-wyjdz { margin: 0; }
+}

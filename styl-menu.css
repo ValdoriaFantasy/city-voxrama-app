@@ -9,9 +9,6 @@
   max(20px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left)); }
 #menu .ekran > * { width: 100%; max-width: 460px; flex-shrink: 0; }
 #m-glowne { justify-content: safe center; text-align: center; }
-#m-glowne .logo { width: min(112px, 24vmin); height: min(112px, 24vmin); max-width: none; border-radius: 22%;
-  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45); }
-#menu h1 { margin: 4px 0 0; }
 #menu h2 { margin: 4px 0 4px; font-size: 24px; }
 #menu .podtytul { margin: 0 0 8px; color: var(--akcent); font-weight: 600; font-size: clamp(15px, 4.2vmin, 19px); }
 #menu .przyciski { display: flex; flex-direction: column; gap: 10px; }
