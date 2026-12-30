@@ -83,18 +83,15 @@ html[data-drogi="rondo"] #d-wielkosc, html[data-drogi="kwadrat"] #d-wielkosc { d
 .propozycja p { grid-column: 1 / -1; margin: 0 2px; color: var(--tekst); font-size: 13px; line-height: 1.3; }
 #wod-panel .propozycja [data-propozycja="tak"], #prad-panel .propozycja [data-propozycja="tak"] { border-color: var(--akcent); color: var(--akcent); font-weight: 600; }
 /* 0.20.5: bilans prądu na górze panelu (prad-bilans.ts) */
-#e-bilans { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 2px 8px; margin: 0 2px 6px; font-size: 13px; }
+#e-bilans { display: grid; grid-template-rows: auto 1fr auto; align-items: center; gap: 2px 8px; min-height: 48px; margin: 0 2px 6px; font-size: 13px; }
 #e-liczby { grid-column: 1; grid-row: 1; margin: 0; white-space: nowrap; }
 #e-liczby span + span { margin-left: 10px; }
 #e-bilans b { color: var(--akcent); font-weight: 600; }
-#prad-panel #e-jak { grid-column: 2; grid-row: 1 / 3; width: 64px; min-height: 40px; padding: 2px 6px; font-size: 12px; line-height: 1.15; white-space: normal; }
 #e-pasek { grid-column: 1 / -1; grid-row: 3; height: 4px; margin-top: 2px; overflow: hidden; border-radius: 3px; background: rgba(255, 255, 255, 0.14); }
 #e-zuzycie { display: block; width: 0; height: 100%; border-radius: 3px; background: #7fd38a; }
 #e-pasek.brak #e-zuzycie { background: #ff6a5a; }
 #e-stan { grid-column: 1; grid-row: 2; margin: 0; color: var(--tekst); font-size: 12px; line-height: 1.3; }
 #e-stan.zle { color: #ffb3a1; }
-#e-wyjasnienie { margin: 0 0 6px; padding: 6px 8px 6px 24px; border-radius: 8px; background: rgba(255, 255, 255, 0.06); font-size: 12px; line-height: 1.35; }
-#e-wyjasnienie li + li { margin-top: 3px; }
 /* śmieci (etap 21): bilans i stan jak w panelu wody, Wysypisko, Spalarnia i Wyburz w jednym rzędzie */
 #sm-przyciski, #zd-przyciski, #ed-przyciski { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
 /* straż i policja (etap 24): wspólny panel usluga-narzedzie.ts — dwa albo cztery przyciski po równo w dwóch kolumnach,

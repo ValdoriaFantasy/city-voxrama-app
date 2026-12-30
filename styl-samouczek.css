@@ -1,0 +1,62 @@
+/* City Voxrama — samouczek „Pierwsze kroki” (0.67.0, samouczek-okno.ts; rozdział docs/zasady/74-samouczek.md): karta zadania pod belką, krąg ze
+   strzałką wokół przycisku, okno z listą zadań. Karta stoi w miejscu podpowiedzi (styl-panele.css) i powiadomienia (styl-dziennik.css) — one mają
+   pierwszeństwo; przy otwartym panelu narzędzia jest niższa i przepuszcza palec (rysuje się pod nią), a gdy panel sięga aż do niej, ustępuje (`ustapila`). */
+#samouczek { position: fixed; z-index: 0; left: 50%; top: calc(var(--belka) + 60px); transform: translateX(-50%); width: min(420px, calc(100% - 16px)); }
+#samouczek.ustapila { visibility: hidden; }
+:is(#podpowiedz, #powiadomienie, #pomniki-wiesc):not([hidden]) ~ #samouczek { display: none; }
+:is(html[data-rysuje], html[data-liczby], html[data-sprawdzian], html[data-opcje="1"]) :is(#samouczek, #samouczek-krag) { display: none; }
+#sam-karta { display: grid; gap: 2px; width: 100%; padding: 8px 12px 10px; border: 1px solid rgba(255, 210, 120, 0.55); border-radius: 12px; background: rgba(20, 26, 32, 0.94);
+  color: var(--tekst); font: inherit; font-size: 13.5px; line-height: 1.35; text-align: left; box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35); cursor: pointer; }
+#sam-gora { display: flex; justify-content: space-between; color: var(--przygaszony); font-size: 12px; }
+#sam-lista { color: var(--akcent); }
+#sam-tytul { color: var(--akcent); font-size: 16px; }
+#sam-pasek { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px; margin-top: 6px; }
+#sam-pasek i { height: 4px; border-radius: 2px; background: rgba(242, 237, 228, 0.22); }
+#sam-pasek .zrobione { background: #7fc48a; }
+#sam-pasek .teraz { background: var(--akcent); }
+#samouczek.zwarta { pointer-events: none; }
+#samouczek.zwarta #sam-karta { padding: 6px 12px 8px; }
+#samouczek.zwarta :is(#sam-gora, #sam-pasek) { display: none; }
+#samouczek.zwarta #sam-tytul { font-size: 14px; }
+
+/* krąg nie łapie dotyku — palec trafia w przycisk pod nim */
+#samouczek-krag { position: fixed; z-index: 0; box-sizing: border-box; border: 3px solid var(--akcent); pointer-events: none; animation: sam-krag 1.2s ease-in-out infinite; }
+#samouczek-krag i { display: none; }
+#samouczek-krag.ze-strzalka i { position: absolute; left: 50%; top: -24px; display: block; margin-left: -11px; border: 11px solid transparent; border-bottom-width: 0;
+  border-top: 15px solid var(--akcent); animation: sam-strzalka 1.2s ease-in-out infinite; }
+@keyframes sam-krag { 50% { transform: scale(1.06); opacity: 0.55; } }
+@keyframes sam-strzalka { 50% { transform: translateY(-5px); } }
+@media (prefers-reduced-motion: reduce) { #samouczek-krag, #samouczek-krag.ze-strzalka i { animation: none; } }
+
+/* lista zadań */
+#kroki-zamknij { flex: none; width: 44px; height: 44px; margin-right: -10px; border: 0; background: transparent; color: var(--tekst); font: inherit; font-size: 26px; line-height: 1; cursor: pointer; }
+#kroki-lista { display: grid; gap: 9px; margin: 6px 0 14px; padding: 0; list-style: none; }
+#kroki-lista li { display: flex; gap: 10px; }
+#kroki-lista li > i { flex: none; position: relative; box-sizing: border-box; width: 20px; height: 20px; border: 2px solid rgba(242, 237, 228, 0.35); border-radius: 50%; }
+#kroki-lista li > span { display: grid; }
+#kroki-lista b { font-size: 14.5px; font-weight: 500; }
+#kroki-lista small { color: var(--przygaszony); font-size: 12.5px; }
+#kroki-lista .teraz > i { border-color: var(--akcent); }
+#kroki-lista .teraz b { color: var(--akcent); font-weight: 700; }
+#kroki-lista .zrobione { opacity: 0.7; }
+#kroki-lista .zrobione > i { border-color: #7fc48a; background: #7fc48a; }
+#kroki-lista .zrobione > i::after { content: ""; position: absolute; left: 5px; top: 1px; width: 4px; height: 9px; border: solid #14181e; border-width: 0 2.5px 2.5px 0; transform: rotate(45deg); }
+#kroki-dol { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+#kroki-dol button { min-height: 44px; border: 1px solid rgba(242, 237, 228, 0.3); border-radius: 10px; background: rgba(242, 237, 228, 0.08); color: var(--tekst); font: inherit; cursor: pointer; }
+#kroki-dol .glowny { border-color: var(--akcent); background: rgba(255, 210, 120, 0.18); color: var(--akcent); font-weight: 600; }
+#kroki-opcje { margin: 10px 0 2px; color: var(--przygaszony); font-size: 12.5px; }
+
+/* Opcje: „Samouczek „Pierwsze kroki”” */
+#o-samouczek { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+@media (orientation: landscape) {
+  #samouczek { left: calc(var(--lewo) + 52px); transform: none; top: calc(var(--belka) + 36px); width: min(420px, calc(100% - var(--lewo) - 52px - 374px)); }
+}
+@media (orientation: landscape) and (max-height: 560px) {
+  #kroki { width: min(620px, 94vw); }
+  #kroki-lista { grid-template: repeat(4, auto) / 1fr 1fr; grid-auto-flow: column; gap: 3px 18px; margin: 0 0 8px; }
+  #kroki-lista small { display: none; }
+  #kroki-lista b { font-size: 14px; line-height: 20px; }
+  #kroki-dol button { min-height: 40px; }
+  #kroki-opcje { margin: 5px 0 0; }
+}

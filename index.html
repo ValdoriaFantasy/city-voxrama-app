@@ -34,6 +34,8 @@
 <link rel="stylesheet" href="styl-hud.css">
 <link rel="stylesheet" href="styl-panele.css">
 <link rel="stylesheet" href="styl-dziennik.css">
+<link rel="stylesheet" href="styl-pomoc.css">
+<link rel="stylesheet" href="styl-samouczek.css">
 <link rel="stylesheet" href="styl-logo.css">
 </head>
 <body>
@@ -196,14 +198,12 @@
 <button id="prad-przycisk" class="duzy" type="button" aria-expanded="false" aria-controls="prad-panel" hidden><span
   class="ik" data-ikona="blyskawica"></span><span class="napis">Prąd</span></button>
 <div id="prad-panel" hidden>
-  <!-- 0.20.5: bilans — produkcja i potrzeba, pasek zużycia, co zrobić; „Jak to działa?” (app/src/prad-bilans.ts) -->
+  <!-- 0.20.5: bilans — produkcja i potrzeba, pasek zużycia, co zrobić (app/src/prad-bilans.ts) -->
   <div id="e-bilans" role="status">
     <p id="e-liczby"><span>Produkcja <b id="e-moc">–</b></span> <span>Potrzeba <b id="e-potrzeba">–</b></span></p>
     <p id="e-stan"></p>
-    <button id="e-jak" type="button" aria-expanded="false" aria-controls="e-wyjasnienie">Jak to działa?</button>
     <div id="e-pasek"><span id="e-zuzycie"></span></div>
   </div>
-  <ol id="e-wyjasnienie" hidden></ol>
   <!-- 0.23.1: elektrownie i tryby w jednej siatce — piąta (wodna) w rzędzie z Linią i Wyburz, panel bez przewijania -->
   <div id="e-przyciski">
     <div id="e-rodzaje" role="group" aria-label="Elektrownia"></div>
