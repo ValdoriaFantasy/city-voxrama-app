@@ -27,7 +27,7 @@
 #liczby .ik, #p-data-pole .ik { border-radius: 50%; background: rgba(0, 0, 0, 0.3); box-shadow: 0 0 4px 2px rgba(0, 0, 0, 0.35); }
 #belka b { font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums; }
 #p-odznaka { display: flex; align-items: center; gap: 7px; min-width: 0; height: 44px; padding: 0 4px 0 0; text-align: left; }
-#p-odznaka .hex { width: 34px; height: 38px; }
+#p-odznaka .hex { min-width: 32px; width: 34px; height: 38px; }
 #p-odznaka .nazwa { display: flex; flex-direction: column; min-width: 0; line-height: 1.15; }
 #p-nazwa { overflow: hidden; text-overflow: ellipsis; font-size: 13px; font-weight: 700; }
 #p-kamien { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #b8bec6; font-size: 10px; }

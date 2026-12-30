@@ -42,7 +42,6 @@
 #dz-sposoby { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; margin-top: 6px; }
 #dz-sposoby button { grid-column: span 2; }
 #dz-sposoby button:nth-child(n + 4) { grid-column: span 3; }
-#dz-panel button:disabled { opacity: 0.45; cursor: default; }
 #dz-zdejmij[aria-pressed="true"] { border-color: #ff8a70 !important; background: rgba(255, 110, 80, 0.22) !important; color: #ffb3a1 !important; }
 #dz-napisy { position: fixed; inset: 0; overflow: hidden; pointer-events: none; }
 #dz-napisy span { position: absolute; left: 0; top: 0; display: flex; align-items: center; gap: 6px; padding: 3px 8px 3px 5px; border-radius: 9px;
@@ -102,7 +101,6 @@
 .li-liczniki b { display: block; font-size: 14px; }
 .li-liczniki small { display: block; color: var(--przygaszony); font-size: 11px; }
 .li-liczniki [hidden], .li-lista [hidden] { display: none; }
-#aut-panel button:disabled, #tram-panel button:disabled, #metro-panel button:disabled, #kolej-panel button:disabled, #prom-panel button:disabled { opacity: 0.45; cursor: default; }
 .li-tory { min-height: 40px; border-color: #ffd35a !important; color: #ffe9a8 !important; }
 .li-usun { min-height: 40px; border-color: #ff8a70 !important; color: #ffb3a1 !important; }
 @media (orientation: landscape) and (max-height: 560px) {
@@ -131,7 +129,6 @@
   background: rgba(255, 210, 120, 0.18); color: var(--akcent); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
 .km-pomnik button:disabled { max-width: 96px; border-color: rgba(242, 237, 228, 0.3); background: transparent; color: var(--przygaszony); font-size: 12.5px; font-weight: 400; cursor: default; }
 .km-stoi { flex: none; color: #8fd68a; font-size: 12.5px; }
-#pom-panel .usl-przyciski button:disabled { opacity: 0.45; cursor: default; }
 #pomniki-wiesc { position: fixed; z-index: 0; left: 50%; top: calc(var(--belka) + 60px); transform: translateX(-50%); width: min(420px, calc(100% - 16px));
   display: flex; align-items: center; gap: 4px; padding: 4px 0 4px 12px; border: 1px solid var(--akcent); border-radius: 12px;
   background: rgba(20, 26, 32, 0.92); color: var(--tekst); font-size: 13px; line-height: 1.35; box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35); }
