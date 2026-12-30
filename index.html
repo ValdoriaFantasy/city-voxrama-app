@@ -31,6 +31,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="styl.css">
 <link rel="stylesheet" href="styl-menu.css">
+<link rel="stylesheet" href="styl-kreator.css">
 <link rel="stylesheet" href="styl-hud.css">
 <link rel="stylesheet" href="styl-panele.css">
 <link rel="stylesheet" href="styl-dziennik.css">
@@ -301,6 +302,13 @@
         <button type="button" data-rozmiar="cwierc" aria-pressed="false" title="Kostka ¼ klocka">¼</button>
         <button type="button" data-rozmiar="szesnastka" aria-pressed="false" title="Kostka 1/16 klocka">1/16</button>
       </div>
+      <div id="k-wstawki" role="group" aria-label="Gotowa część" hidden>
+        <button type="button" data-wstawka="drzwi" aria-pressed="false" title="Drzwi — 2 m, wycinają się w ścianie">Drzwi</button>
+        <button type="button" data-wstawka="schody" aria-pressed="false" title="Schody — cztery stopnie na metr">Schody</button>
+        <button type="button" data-wstawka="plot" aria-pressed="false" title="Płot — na brzegu pola">Płot</button>
+        <button id="k-obroc" type="button" title="Obróć postawioną albo następną część">↻ Obróć</button>
+      </div>
+      <button id="k-czesci" type="button" aria-pressed="false" title="Drzwi, schody i płot">Gotowe części</button>
       <div id="k-pietra" role="group" aria-label="Piętro">
         <button id="k-pietro-dol" type="button" title="Piętro niżej (wyżej schowane)" aria-label="Piętro niżej">▼</button>
         <span id="k-pietro">Wszystkie</span>
