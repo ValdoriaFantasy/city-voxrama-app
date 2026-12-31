@@ -1,6 +1,6 @@
 // City Voxrama — gra zapisana w telefonie (działa bez internetu). Plik składany przy budowie strony — nie poprawiać ręcznie.
 "use strict";
-const SKROT = "f17e405e94f1";
+const SKROT = "18e65810b518";
 const PREFIKS = "voxrama-cache-";
 const PAMIEC = PREFIKS + SKROT;
 const PLIKI = [
@@ -19,6 +19,7 @@ const PLIKI = [
   "./strona.js",
   "./styl-dziennik.css",
   "./styl-hud.css",
+  "./styl-kosmos.css",
   "./styl-kreator.css",
   "./styl-logo.css",
   "./styl-menu.css",

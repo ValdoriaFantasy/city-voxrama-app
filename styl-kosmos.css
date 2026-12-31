@@ -1,0 +1,18 @@
+/* City Voxrama — Centrum Lotów Kosmicznych (1.1.0, kosmos-narzedzie.ts i kosmos-okno.ts; rozdział docs/zasady/80-centrum-lotow-etap-1.md): przycisk
+   w zakładce „Zieleń” i panel wskazywania miejsca z „Zatwierdź” i „Anuluj”. Reszta wyglądu wspólna z panelami usług (`usl-…`).
+   Przycisk stoi na całą szerokość pod innymi, a w telefonie obróconym w jednym rzędzie z „Drzewa”, „Aleja” i „Usuń” — bez tego napis z odmową
+   wychodził pod panel. Panel wskazywania nie ma z boku zakładek, więc jest tylko tak wysoki, jak trzeba: mniej zasłania placu. */
+#zie-panel #zie-centrum { display: flex; grid-column: 1 / -1; align-items: center; justify-content: space-between; gap: 8px; min-height: 40px; padding: 2px 12px; }
+#zie-panel #zie-centrum small { margin-top: 0; }
+#cen-panel .usl-przyciski button { min-height: 48px; }
+#cen-tak:not(:disabled) { border-color: #7fd38a; background: rgba(127, 211, 138, 0.2); color: #b6efbd; font-weight: 600; }
+#cen-panel.pyta #cen-tak { border-color: #ff8a70; background: rgba(255, 110, 80, 0.22); color: #ffb3a1; }
+@media (orientation: landscape) { #cen-panel.usl-panel { min-height: 0; } }
+@media (orientation: landscape) and (max-height: 560px) {
+  #zie-panel .usl-przyciski { grid-template-columns: repeat(12, 1fr); }
+  #zie-panel .usl-przyciski button { grid-column: span 3; padding-inline: 2px; }
+  #zie-panel .usl-przyciski button:nth-child(-n + 4) { grid-column: span 6; }
+  #zie-panel .usl-przyciski button:nth-child(7) { grid-column: span 2; }
+  #zie-panel #zie-centrum { display: block; grid-column: span 4; padding: 2px; }
+  #zie-panel #zie-centrum small { margin-top: 2px; }
+}

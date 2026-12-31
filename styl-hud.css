@@ -136,10 +136,13 @@
 #media-przycisk { left: calc(var(--lewo) + 2 * var(--krok)); }
 #uslugi-przycisk { left: calc(var(--lewo) + 3 * var(--krok)); }
 #transport-przycisk { left: calc(var(--lewo) + 4 * var(--krok)); }
-/* 0.23.1: „!” przed wezbraniem rzeki i w czasie wezbrania (od 0.24.0 na kółku Media i zakładce Woda) */
-.duzy .uwaga[hidden] { display: none; }
-.duzy .uwaga { position: absolute; top: -4px; right: 0; display: grid; place-items: center; width: 17px; height: 17px; border-radius: 50%;
+/* 1.0.1: znak na kółku Media i na zakładce (media.ts) — czerwone kółko z „!”: braku w mieście; niebieski kwadrat z falą: rzeka wzbiera */
+:is(.duzy, .zakladka) > .uwaga { position: absolute; top: -4px; right: 0; display: grid; place-items: center; width: 17px; height: 17px; border-radius: 50%;
   background: #e8503a; color: #fff; font-size: 11px; font-style: normal; font-weight: 800; text-shadow: none; }
+:is(.duzy, .zakladka) > .uwaga[hidden] { display: none; }
+.zakladka > .uwaga { top: -6px; right: -4px; }
+:is(.duzy, .zakladka) > .uwaga[data-znak="rzeka"] { border-radius: 4px; background: #1f74c8; }
+.uwaga svg { width: 13px; height: 13px; }
 
 /* 0.24.0 (etap 21): Prąd, Woda i Śmieci to zakładki na górze panelu kółka „Media” (media.ts) — ikona i podpis obok siebie;
    klasę `zakladki-kolka` mają zakładki każdego kółka (identyfikator w :is trzyma tę samą ważność reguły) */
@@ -153,9 +156,6 @@
 :is(#uslugi-zakladki, #transport-zakladki) { grid-template-columns: repeat(5, 1fr); gap: 4px; }
 @media (orientation: portrait) { :is(#uslugi-zakladki, #transport-zakladki) .zakladka { flex-direction: column; gap: 1px; padding: 3px 0; font-size: 12px; } }
 :is(#media-zakladki, .zakladki-kolka) .zakladka[aria-expanded="true"] { border-color: var(--akcent); background: rgba(255, 210, 120, 0.22); color: var(--akcent); }
-:is(#media-zakladki, .zakladki-kolka) .uwaga[hidden] { display: none; }
-:is(#media-zakladki, .zakladki-kolka) .uwaga { position: absolute; top: -6px; right: -4px; display: grid; place-items: center; width: 17px; height: 17px;
-  border-radius: 50%; background: #e8503a; color: #fff; font-size: 11px; font-style: normal; font-weight: 800; }
 
 /* 0.23.3: gdy palec rysuje przy otwartym narzędziu, belka, kółka i róg przygasają — zostaje mapa, panel i wybrane narzędzie
    (html[data-rysuje], hud-rysowanie.ts); przezroczystość składa karta graficzna, bez przerysowania strony */
@@ -208,6 +208,7 @@ html[data-rysuje] #pomiar { opacity: 0.3; }
   :is(#media-zakladki, .zakladki-kolka) { position: fixed; z-index: 0; grid-template-columns: 40px; gap: 4px; margin: 0; padding: 4px;
     border: 1px solid var(--kafel-brzeg); border-radius: 12px; background: var(--belka-tlo); }
   :is(#media-zakladki, .zakladki-kolka) .zakladka { width: 40px; padding: 0; }
+  .zakladka > .uwaga { top: 0; right: auto; left: -8px; } /* zakładki jedna pod drugą — znak z boku, nie na sąsiedniej */
   :is(#media-zakladki, .zakladki-kolka) .napis { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   /* etap 25 i 34: zakładki Usług i Transportu w dwóch kolumnach (szyna 92 px, pięć zakładek — 136 px wysokości) — w jednej (224 px) nie zostałoby miejsca na oko pod nią;
      panele Usług co najmniej tak wysokie jak szyna z okiem */
