@@ -172,10 +172,13 @@
 #karta.z-prawej { left: auto; right: max(8px, env(safe-area-inset-right)); }
 #karta dl { gap: 3px 10px; }
 /* 0.27.1: przycisk uśpienia pod wierszami karty obiektu usługi (karta-okno.ts) */
-#karta-akcja { display: block; width: 100%; min-height: 44px; margin-top: 10px; padding: 6px 12px; border: 1px solid rgba(242, 237, 228, 0.28);
+/* 1.2.0: „Zbuduj” i „Wyburz” obok siebie, gdy się mieszczą (telefon obrócony), inaczej jeden pod drugim */
+#karta-przyciski { display: flex; flex-wrap: wrap; column-gap: 8px; }
+#karta-akcja, #karta-glowna { flex: 1 1 auto; min-height: 44px; margin-top: 10px; padding: 6px 12px; border: 1px solid rgba(242, 237, 228, 0.28);
   border-radius: 12px; background: rgba(242, 237, 228, 0.08); color: var(--tekst); font: inherit; font-size: 15px; }
-#karta-akcja:active { background: rgba(242, 237, 228, 0.18); }
-#karta-akcja[hidden] { display: none; }
+#karta-glowna { border-color: var(--akcent); background: rgba(255, 210, 120, 0.18); color: var(--akcent); font-weight: 600; }
+:is(#karta-akcja, #karta-glowna):active { background: rgba(242, 237, 228, 0.18); }
+:is(#karta-akcja, #karta-glowna)[hidden] { display: none; }
 /* 0.44.0: „Wyburz” w nagłówku karty budynku ze strefy i pytanie w miejscu tytułu (karta-wyburz-gra.ts) */
 #karta .naglowek :is(h2, #karta-pytanie) { flex: 1; min-width: 0; line-height: 1.25; } /* dwa wiersze tytułu mieszczą się w wysokości × */
 #karta-pytanie { margin: 0; color: #ffb3a6; font-size: 16px; font-weight: 600; }
