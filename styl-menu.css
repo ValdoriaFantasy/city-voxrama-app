@@ -171,10 +171,11 @@
 #karta.z-lewej { left: max(8px, env(safe-area-inset-left)); }
 #karta.z-prawej { left: auto; right: max(8px, env(safe-area-inset-right)); }
 #karta dl { gap: 3px 10px; }
+@media (max-height: 420px) { #karta dl { margin-top: 4px; row-gap: 1px; } #karta :is(#karta-akcja, #karta-glowna) { margin-top: 6px; } } /* 1.3.0: pięć wierszy i przyciski bez przewijania */
 /* 0.27.1: przycisk uśpienia pod wierszami karty obiektu usługi (karta-okno.ts) */
 /* 1.2.0: „Zbuduj” i „Wyburz” obok siebie, gdy się mieszczą (telefon obrócony), inaczej jeden pod drugim */
 #karta-przyciski { display: flex; flex-wrap: wrap; column-gap: 8px; }
-#karta-akcja, #karta-glowna { flex: 1 1 auto; min-height: 44px; margin-top: 10px; padding: 6px 12px; border: 1px solid rgba(242, 237, 228, 0.28);
+#karta-akcja, #karta-glowna { flex: 1 1 auto; min-height: 44px; margin-top: 10px; padding: 6px 8px; border: 1px solid rgba(242, 237, 228, 0.28);
   border-radius: 12px; background: rgba(242, 237, 228, 0.08); color: var(--tekst); font: inherit; font-size: 15px; }
 #karta-glowna { border-color: var(--akcent); background: rgba(255, 210, 120, 0.18); color: var(--akcent); font-weight: 600; }
 :is(#karta-akcja, #karta-glowna):active { background: rgba(242, 237, 228, 0.18); }
