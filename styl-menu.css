@@ -181,15 +181,16 @@
 #karta.z-lewej { left: max(8px, env(safe-area-inset-left)); }
 #karta.z-prawej { left: auto; right: max(8px, env(safe-area-inset-right)); }
 #karta dl { gap: 3px 10px; }
-@media (max-height: 420px) { #karta dl { margin-top: 4px; row-gap: 1px; } #karta :is(#karta-akcja, #karta-glowna) { margin-top: 6px; } } /* 1.3.0: pięć wierszy i przyciski bez przewijania */
+@media (max-height: 420px) { #karta dl { margin-top: 2px; row-gap: 1px; line-height: 17px; } #karta :is(#karta-akcja, #karta-druga, #karta-glowna) { min-height: 40px; margin-top: 4px; } }
+/* 1.3.0: pięć wierszy i przyciski bez przewijania; 1.7.0: sześć linijek Centrum */
 /* 0.27.1: przycisk uśpienia pod wierszami karty obiektu usługi (karta-okno.ts) */
 /* 1.2.0: „Zbuduj” i „Wyburz” obok siebie, gdy się mieszczą (telefon obrócony), inaczej jeden pod drugim */
 #karta-przyciski { display: flex; flex-wrap: wrap; column-gap: 8px; }
-#karta-akcja, #karta-glowna { flex: 1 1 auto; min-height: 44px; margin-top: 10px; padding: 6px 8px; border: 1px solid rgba(242, 237, 228, 0.28);
+#karta-akcja, #karta-druga, #karta-glowna { flex: 1 1 auto; min-height: 44px; margin-top: 10px; padding: 6px 8px; border: 1px solid rgba(242, 237, 228, 0.28);
   border-radius: 12px; background: rgba(242, 237, 228, 0.08); color: var(--tekst); font: inherit; font-size: 15px; }
 #karta-glowna { border-color: var(--akcent); background: rgba(255, 210, 120, 0.18); color: var(--akcent); font-weight: 600; }
-:is(#karta-akcja, #karta-glowna):active { background: rgba(242, 237, 228, 0.18); }
-:is(#karta-akcja, #karta-glowna)[hidden] { display: none; }
+:is(#karta-akcja, #karta-druga, #karta-glowna):active { background: rgba(242, 237, 228, 0.18); }
+:is(#karta-akcja, #karta-druga, #karta-glowna)[hidden] { display: none; }
 /* 0.44.0: „Wyburz” w nagłówku karty budynku ze strefy i pytanie w miejscu tytułu (karta-wyburz-gra.ts) */
 #karta .naglowek :is(h2, #karta-pytanie) { flex: 1; min-width: 0; line-height: 1.25; } /* dwa wiersze tytułu mieszczą się w wysokości × */
 #karta-pytanie { margin: 0; color: #ffb3a6; font-size: 16px; font-weight: 600; }

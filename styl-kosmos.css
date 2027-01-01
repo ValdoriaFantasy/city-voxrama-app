@@ -16,3 +16,10 @@
   #zie-panel #zie-centrum { display: block; grid-column: span 4; padding: 2px; }
   #zie-panel #zie-centrum small { margin-top: 2px; }
 }
+/* 1.7.0: licznik startu rakiety nad przyciskami na dole (kosmos-start-gra.ts) — tylko w czasie odliczania, nie łapie dotknięć */
+#start-licznik { position: fixed; z-index: 1; left: 50%; bottom: calc(var(--dol-okien, 96px) + 10px); transform: translateX(-50%); min-width: 84px; padding: 4px 16px;
+  border-radius: 18px; background: rgba(18, 22, 28, 0.82); color: #fff; font-size: 52px; font-weight: 800; line-height: 1.15;
+  text-align: center; font-variant-numeric: tabular-nums; pointer-events: none; }
+#start-licznik.zaraz { color: #ffd84a; }
+html[data-ekran="menu"] #start-licznik { display: none; }
+@media (max-height: 420px) { #start-licznik { font-size: 40px; } }
