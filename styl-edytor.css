@@ -1,0 +1,108 @@
+/* City Voxrama — Edytor Map (1.9.0, rozdział docs/zasady/89-edytor-map.md): ekran malowania (edytor-okno.ts, edytor-mapka-okno.ts), okno
+   „Gotowe” (edytor-gotowe-okno.ts) oraz „Twoje mapy” i ekran początku w menu (menu-wlasne.ts). Zmienne i kółka — styl-hud.css. */
+#edytor { position: fixed; inset: 0; z-index: 1; pointer-events: none; color: var(--tekst);
+  --e-gora: max(12px, env(safe-area-inset-top)); --e-dol: max(16px, env(safe-area-inset-bottom));
+  --e-lewo: max(10px, env(safe-area-inset-left)); --e-prawo: max(10px, env(safe-area-inset-right)); }
+#edytor[hidden] { display: none; }
+#edytor :is(button, canvas, input, #e-panel) { pointer-events: auto; }
+:where(#edytor button) { color: inherit; font: inherit; cursor: pointer; }
+#edytor button .ik, #edytor button svg { pointer-events: none; }
+#e-gora { position: absolute; top: var(--e-gora); left: var(--e-lewo); right: var(--e-prawo); display: flex; align-items: center; gap: 8px; }
+.e-kolko { flex: none; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: var(--kolko); box-shadow: var(--kolko-ramka); }
+.e-kolko svg { width: 24px; height: 24px; }
+.e-kolko:disabled { opacity: 0.45; cursor: default; }
+#e-tytul { flex: 1; min-width: 0; line-height: 1.2; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85), 0 0 2px rgba(0, 0, 0, 0.7); }
+#e-cofnij { margin-left: auto; }
+#e-tytul strong { display: block; overflow: hidden; font-size: 16px; text-overflow: ellipsis; white-space: nowrap; }
+#e-tytul small { font-size: 12.5px; }
+#e-mapka { position: absolute; top: calc(var(--e-gora) + 54px); right: var(--e-prawo); width: 104px; height: 104px; border-radius: 10px; touch-action: none;
+  box-shadow: 0 0 0 2px rgba(18, 22, 28, 0.7), 0 0 0 3px rgba(255, 255, 255, 0.35); }
+#e-dol { position: absolute; bottom: var(--e-dol); left: var(--e-lewo); right: var(--e-prawo); display: flex; align-items: center; gap: 4px; }
+.e-duzy { display: flex; flex-direction: column; align-items: center; gap: 4px; width: 68px; padding: 0; border: 0; background: none; font-size: 12.5px; font-weight: 600;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85), 0 0 2px rgba(0, 0, 0, 0.7); }
+.e-duzy .ik { box-sizing: border-box; display: block; width: 52px; height: 52px; padding: 12px; border-radius: 50%; background: var(--kolko); box-shadow: var(--kolko-ramka); }
+.e-duzy svg { display: block; width: 28px; height: 28px; }
+.e-duzy[aria-pressed="true"] { color: var(--akcent); }
+.e-duzy[aria-pressed="true"] .ik { background: #4a3d20; box-shadow: inset 0 0 0 2px var(--akcent), 0 2px 6px rgba(0, 0, 0, 0.3); }
+#e-gotowe { min-height: 48px; margin: 0 0 18px auto; padding: 0 18px; border: 1.5px solid var(--akcent); border-radius: 14px; background: #5b4a24; color: #ffe2a6; font-size: 16px; font-weight: 700; }
+#e-panel { position: absolute; box-sizing: border-box; bottom: calc(var(--e-dol) + 84px); left: var(--e-lewo); right: var(--e-prawo); max-width: 420px; margin: 0 auto; padding: 12px;
+  border: 1px solid var(--kafel-brzeg); border-radius: 16px; background: rgba(18, 22, 28, 0.92); }
+#e-panel[hidden] { display: none; }
+#e-panel p { margin: 8px 0 5px; color: var(--przygaszony); font-size: 12.5px; }
+.e-rzad { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 6px; }
+.e-rzad button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-width: 0; min-height: 44px; padding: 4px 2px;
+  border: 1px solid rgba(242, 237, 228, 0.22); border-radius: 10px; background: rgba(242, 237, 228, 0.06); font-size: 13px; font-weight: 600; }
+.e-rzad button:has(svg, i) { min-height: 52px; }
+.e-rzad svg { width: 24px; height: 24px; }
+.e-rzad i { display: block; border-radius: 50%; background: currentColor; }
+.e-rzad button[aria-pressed="true"] { border-color: var(--akcent); background: rgba(255, 210, 120, 0.2); color: var(--akcent); }
+#e-pomoc { width: 100%; margin-top: 10px; font-size: 13px; }
+@media (orientation: landscape) {
+  #e-panel { top: calc(var(--e-gora) + 52px); bottom: auto; left: auto; width: 300px; margin: 0; padding: 10px; max-height: calc(100% - var(--e-gora) - 52px - var(--e-dol)); overflow-y: auto; }
+  #e-panel p { margin: 5px 0 3px; }
+  .e-rzad button, .e-rzad button:has(svg, i) { min-height: 40px; }
+  .e-rzad button:has(svg) { min-height: 46px; gap: 1px; }
+  .e-rzad button svg { width: 20px; height: 20px; }
+  .e-rzad button { font-size: 12.5px; }
+  #e-pomoc { margin-top: 7px; }
+  #e-panel:not([hidden]) ~ #e-mapka { right: calc(var(--e-prawo) + 312px); top: var(--e-gora); }
+  #edytor:has(#e-panel:not([hidden])) #e-tytul { max-width: calc(100% - 478px); } /* mała mapa stoi wtedy na lewo od panelu */
+  #e-gotowe { margin: 0 0 18px 10px; }
+  #e-dol { right: auto; }
+}
+/* wiadomości: w Edytorze pod nazwą mapy, a na „Nowe miasto” nad „Załóż miasto” — nigdy na przyciskach */
+html[data-ekran="edytor"] #komunikat { top: calc(max(12px, env(safe-area-inset-top)) + 54px); bottom: auto; left: max(10px, env(safe-area-inset-left)); right: calc(max(10px,
+  env(safe-area-inset-right)) + 116px);
+  width: auto; max-width: 340px; margin: 0; transform: none; text-align: left; }
+html[data-ekran="menu"][data-menu="nowe"] #komunikat { bottom: calc(max(12px, env(safe-area-inset-bottom)) + 66px); }
+/* okno „Gotowe” i „Zmień / Usuń” przy mapie w menu */
+#e-okno, #w-opcje { position: fixed; inset: 0; z-index: 2; display: flex; align-items: center; justify-content: center; padding: 14px; background: rgba(8, 11, 15, 0.55); pointer-events: auto; }
+#e-okno[hidden] { display: none; }
+:is(#e-okno, #w-opcje) .okno { box-sizing: border-box; display: flex; flex-direction: column; gap: 10px; width: 100%; max-width: 400px; max-height: 100%; padding: 16px; overflow-y: auto;
+  border: 1px solid var(--kafel-brzeg); border-radius: 18px; background: #171d24; }
+:is(#e-okno, #w-opcje) .okno > * { flex-shrink: 0; margin: 0; }
+#e-okno .naglowek { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+#e-okno .okno .naglowek .jak.jak { width: auto; min-height: 40px; margin: 0; padding: 2px 9px; font-size: 13px; }
+#e-okno h2 { margin: 0; font-size: 21px; }
+#e-nazwa { box-sizing: border-box; width: 100%; min-height: 46px; padding: 8px 12px; border: 1px solid rgba(242, 237, 228, 0.35); border-radius: 10px; background: #10161c; color: inherit;
+  font: inherit;
+  font-size: 16px; user-select: text; -webkit-user-select: text; touch-action: manipulation; }
+#e-nazwa:focus { outline: 2px solid var(--akcent); outline-offset: 1px; }
+#e-zdania { display: flex; flex-direction: column; gap: 9px; padding: 0; font-size: 14.5px; line-height: 1.35; list-style: none; }
+#e-zdania li { display: flex; gap: 10px; }
+#e-zdania em { flex: none; width: 14px; color: #8fd88a; font-style: normal; font-weight: 800; text-align: center; }
+#e-zdania .uwaga em { color: var(--akcent); }
+#e-trudnosc { font-size: 15.5px; font-weight: 700; }
+#e-trudnosc.t1 { color: #9fdc8c; } #e-trudnosc.t2 { color: #ffd278; } #e-trudnosc.t3 { color: #ffa08c; }
+:is(#e-okno, #w-opcje) .okno > button { width: 100%; min-height: 48px; border: 1px solid rgba(242, 237, 228, 0.28); border-radius: 12px; background: rgba(242, 237, 228, 0.08); color: inherit;
+  font: inherit; font-size: 16px; font-weight: 600; cursor: pointer; }
+:is(#e-okno, #w-opcje) .okno > button.glowny { border-color: var(--akcent); background: rgba(255, 210, 120, 0.22); color: var(--akcent); }
+#w-opcje { z-index: 3; }
+#w-opcje button.niebezpieczny { border-color: rgba(255, 120, 100, 0.6); color: #ffb4a6; }
+#w-opcje-nazwa { font-size: 17px; font-weight: 700; overflow-wrap: anywhere; }
+@media (orientation: landscape) and (max-height: 480px) {
+  #e-okno .okno { display: grid; grid-template-columns: 1fr 1fr 1fr; max-width: 720px; }
+  #e-okno .okno > :not(button) { grid-column: 1 / -1; }
+}
+/* menu: „Zrób własną mapę” i „Od czego zaczynasz?” */
+#menu #n-nowa-mapa { justify-content: center; gap: 10px; min-height: 130px; border-style: dashed; text-align: center; }
+#n-nowa-mapa .plus { color: var(--akcent); font-size: 40px; line-height: 1; }
+#n-wlasne button { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+#w-poczatki { display: flex; flex-direction: column; gap: 10px; }
+#menu #w-poczatki > button { display: flex; align-items: center; gap: 12px; padding: 10px; text-align: left; }
+#w-poczatki .obraz { flex: none; display: grid; grid-template-columns: 1fr; gap: 4px; width: 92px; height: 92px; }
+#w-poczatki .obraz:has(canvas + canvas) { grid-template-columns: 1fr 1fr; }
+#w-poczatki canvas { width: 100%; border-radius: 8px; background: #1d2a36; aspect-ratio: 1; }
+#w-poczatki .tekst { display: flex; flex-direction: column; gap: 3px; min-width: 0; line-height: 1.3; }
+#w-poczatki .o-mapie { color: var(--przygaszony); font-size: 14px; }
+#w-poczatki button[aria-checked="true"] { outline: 2px solid var(--akcent); outline-offset: -1px; background: rgba(255, 210, 120, 0.18); }
+#w-poczatki > button[aria-checked="true"] strong, #w-mapy button[aria-checked="true"] span { color: var(--akcent); }
+#w-mapy { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+#w-mapy[hidden] { display: none; }
+#menu #w-mapy button { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px; font-size: 13px; line-height: 1.2; }
+@media (orientation: landscape) and (min-width: 640px) {
+  #menu #n-nowa-mapa { align-items: center; min-height: 104px; }
+  #w-poczatki { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  #w-mapy { grid-column: 1 / -1; grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  #w-poczatki .obraz { width: 72px; height: 72px; }
+}

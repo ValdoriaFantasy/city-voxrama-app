@@ -39,6 +39,7 @@
 <link rel="stylesheet" href="styl-samouczek.css">
 <link rel="stylesheet" href="styl-kosmos.css">
 <link rel="stylesheet" href="styl-logo.css">
+<link rel="stylesheet" href="styl-edytor.css">
 </head>
 <body>
 <canvas id="plotno"></canvas>
@@ -247,10 +248,21 @@
     <input id="n-nazwa" type="text" maxlength="40" autocomplete="off" spellcheck="false" placeholder="Moje miasto">
     <p class="etykieta" id="n-mapy-opis">Mapa</p>
     <div id="n-mapy" role="radiogroup" aria-labelledby="n-mapy-opis"></div>
+    <p class="etykieta" id="n-wlasne-opis">Twoje mapy</p>
+    <div id="n-wlasne" role="group" aria-labelledby="n-wlasne-opis"></div>
     <p class="opis">Cała mapa ma 3 × 3 km. Miasto zaczyna na środkowym kafelku 1 × 1 km (jasna ramka) — sąsiednie kafle dokupisz później.</p>
     <div class="dol">
       <button id="n-wroc" type="button">Wróć</button>
       <button id="n-zaloz" type="button" class="glowny">Załóż miasto</button>
+    </div>
+  </div>
+  <div id="m-wlasna-ekran" class="ekran" hidden>
+    <h2>Własna mapa</h2>
+    <p class="opis">Od czego zaczynasz? Wszystko da się potem zmienić.</p>
+    <div id="w-poczatki" role="radiogroup" aria-label="Od czego zaczynasz?"></div>
+    <div class="dol">
+      <button id="w-wroc" type="button">Wróć</button>
+      <button id="w-dalej" type="button" class="glowny">Zaczynam</button>
     </div>
   </div>
   <div id="m-miasta-ekran" class="ekran" hidden>
