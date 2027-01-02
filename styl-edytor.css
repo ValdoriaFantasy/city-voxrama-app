@@ -35,8 +35,17 @@
 .e-rzad button:has(svg, i) { min-height: 52px; }
 .e-rzad svg { width: 24px; height: 24px; }
 .e-rzad i { display: block; border-radius: 50%; background: currentColor; }
+.e-rzad i.pas { width: 38px; border-radius: 6px; background: #63bdf5; }
+#e-panel .e-rada { font-size: 13px; line-height: 1.35; }
 .e-rzad button[aria-pressed="true"] { border-color: var(--akcent); background: rgba(255, 210, 120, 0.2); color: var(--akcent); }
-#e-pomoc { width: 100%; margin-top: 10px; font-size: 13px; }
+#e-pomoc { width: calc(100% - 52px); min-height: 44px; margin-top: 10px; font-size: 13px; }
+/* Oko (1.10.0): w prawym dolnym rogu panelu, obok „Jak to działa?” — w tym samym miejscu, czy panel widać, czy nie; w poziomie tuż obok panelu */
+#edytor { --e-bok: max(var(--e-prawo), (100% - 420px) / 2); }
+#e-oko { position: absolute; right: calc(var(--e-bok) + 12px); bottom: calc(var(--e-dol) + 97px); }
+#e-oko[hidden], #e-czym[hidden] { display: none; }
+#e-oko[aria-expanded="false"] { background: #4a3d20; box-shadow: inset 0 0 0 2px var(--akcent), 0 2px 6px rgba(0, 0, 0, 0.3); }
+#e-czym { position: absolute; right: calc(var(--e-bok) + 64px); bottom: calc(var(--e-dol) + 105px); margin: 0; padding: 5px 10px; border-radius: 14px; background: rgba(18, 22, 28, 0.8);
+  font-size: 12.5px; font-weight: 600; }
 @media (orientation: landscape) {
   #e-panel { top: calc(var(--e-gora) + 52px); bottom: auto; left: auto; width: 300px; margin: 0; padding: 10px; max-height: calc(100% - var(--e-gora) - 52px - var(--e-dol)); overflow-y: auto; }
   #e-panel p { margin: 5px 0 3px; }
@@ -44,7 +53,9 @@
   .e-rzad button:has(svg) { min-height: 46px; gap: 1px; }
   .e-rzad button svg { width: 20px; height: 20px; }
   .e-rzad button { font-size: 12.5px; }
-  #e-pomoc { margin-top: 7px; }
+  #e-pomoc { width: 100%; min-height: 40px; margin-top: 7px; }
+  #e-oko { right: calc(var(--e-prawo) + 308px); bottom: var(--e-dol); }
+  #e-czym { right: auto; left: calc(100% - var(--e-prawo) - 300px); bottom: calc(var(--e-dol) + 8px); }
   #e-panel:not([hidden]) ~ #e-mapka { right: calc(var(--e-prawo) + 312px); top: var(--e-gora); }
   #edytor:has(#e-panel:not([hidden])) #e-tytul { max-width: calc(100% - 478px); } /* mała mapa stoi wtedy na lewo od panelu */
   #e-gotowe { margin: 0 0 18px 10px; }
@@ -85,8 +96,8 @@ html[data-ekran="menu"][data-menu="nowe"] #komunikat { bottom: calc(max(12px, en
   #e-okno .okno > :not(button) { grid-column: 1 / -1; }
 }
 /* menu: „Zrób własną mapę” i „Od czego zaczynasz?” */
-#menu #n-nowa-mapa { justify-content: center; gap: 10px; min-height: 130px; border-style: dashed; text-align: center; }
-#n-nowa-mapa .plus { color: var(--akcent); font-size: 40px; line-height: 1; }
+#menu #n-wlasne .nowa { justify-content: center; gap: 10px; min-height: 130px; border-style: dashed; text-align: center; }
+#n-wlasne .nowa .plus { color: var(--akcent); font-size: 40px; line-height: 1; }
 #n-wlasne button { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 #w-poczatki { display: flex; flex-direction: column; gap: 10px; }
 #menu #w-poczatki > button { display: flex; align-items: center; gap: 12px; padding: 10px; text-align: left; }
@@ -101,7 +112,7 @@ html[data-ekran="menu"][data-menu="nowe"] #komunikat { bottom: calc(max(12px, en
 #w-mapy[hidden] { display: none; }
 #menu #w-mapy button { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px; font-size: 13px; line-height: 1.2; }
 @media (orientation: landscape) and (min-width: 640px) {
-  #menu #n-nowa-mapa { align-items: center; min-height: 104px; }
+  #menu #n-wlasne .nowa { align-items: center; min-height: 104px; }
   #w-poczatki { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
   #w-mapy { grid-column: 1 / -1; grid-template-columns: repeat(6, minmax(0, 1fr)); }
   #w-poczatki .obraz { width: 72px; height: 72px; }
